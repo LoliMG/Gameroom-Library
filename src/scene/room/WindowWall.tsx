@@ -7,7 +7,7 @@ import Clickable from '@/scene/shared/Clickable'
 import { useGLTF } from '@react-three/drei'
 // Clases de Three.js para dibujar el contorno de la pared y extruirlo con grosor
 import { Box3, MathUtils, Object3D as Pivot, Quaternion, Shape, ExtrudeGeometry, Vector3 } from 'three'
-import type { Material, Mesh, Object3D } from 'three'
+import type { Material, Mesh, MeshPhysicalMaterial, Object3D } from 'three'
 // Vector3Tuple: [x, y, z] en metros (el formato que aceptan position y rotation en React Three Fiber)
 import type { Vector3Tuple } from 'three'
 // Importación del manifiesto centralizado de modelos 3D
@@ -180,6 +180,12 @@ function setupWindowMeshes<T extends Object3D>(scene: T): T {
         // Material del cristal: aseguramos profundidad de escritura falsa para que el jardín exterior sea visible
         material.depthWrite = false
         material.transparent = true
+        // Sin transmisión (KHR_materials_transmission): obligaba a dibujar la escena entera dos veces por fotograma.
+        // Negro y con opacidad 0,2 deja pasar lo de detrás igual que ella (medido); gris, las lámparas lo velaban
+        const glass = material as MeshPhysicalMaterial
+        glass.transmission = 0
+        glass.color.set(0x000000)
+        glass.opacity = 0.2
         mesh.castShadow = false
         mesh.receiveShadow = false
       } else {

@@ -6,7 +6,7 @@ import { useGLTF } from '@react-three/drei'
 import { modelsManifest } from '@/data/modelsManifest'
 // Importación del nivel del suelo de la estancia
 import { FLOOR_Y } from '@/scene/room/Room'
-import type { Mesh, Object3D } from 'three'
+import type { Mesh, MeshPhysicalMaterial, Object3D } from 'three'
 // Vector3Tuple: [x, y, z] en metros (el formato que aceptan position y rotation en React Three Fiber)
 import type { Vector3Tuple } from 'three'
 
@@ -44,6 +44,10 @@ function enableReceiveShadow<T extends Object3D>(scene: T): T {
   scene.traverse((node) => {
     if ((node as Mesh).isMesh) {
       node.receiveShadow = true
+      // Un plano de rug.glb trae transmisión (KHR_materials_transmission), que obliga a dibujar la escena entera dos
+      // veces por fotograma; sin ella se ve igual
+      const material = (node as Mesh).material as MeshPhysicalMaterial
+      if (material.transmission) material.transmission = 0
     }
   })
   return scene
