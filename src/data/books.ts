@@ -170,8 +170,6 @@ const bookStyles: Record<string, BookStyle> = {
   },
   '9788466321570': {
     publisher: 'Punto de Lectura',
-    coverHeight: 0.19,
-    coverDepth: 0.125,
     spineGradient: { top: '#1c1c1c', mid: '#0d0d0d', bottom: '#050505' },
     spineTitleColor: '#ffffff',
     spineAuthorColor: '#e63946',
@@ -316,18 +314,16 @@ function toBook(item: BookMeta, coverImage: string, index: number): Book {
       }
     : {}
 
-  let defaultHeight = DEFAULT_BOOK_HEIGHT
-  let defaultDepth = DEFAULT_BOOK_DEPTH
+  // El tamaño especial de bookStyles es el de la edición en novela: en manga y bolsillo manda el formato elegido
+  let baseHeight = style.coverHeight || DEFAULT_BOOK_HEIGHT
+  let baseDepth = style.coverDepth || DEFAULT_BOOK_DEPTH
   if (isManga) {
-    defaultHeight = MANGA_DEFAULT_HEIGHT
-    defaultDepth = MANGA_DEFAULT_DEPTH
+    baseHeight = MANGA_DEFAULT_HEIGHT
+    baseDepth = MANGA_DEFAULT_DEPTH
   } else if (isPocket) {
-    defaultHeight = POCKET_DEFAULT_HEIGHT
-    defaultDepth = POCKET_DEFAULT_DEPTH
+    baseHeight = POCKET_DEFAULT_HEIGHT
+    baseDepth = POCKET_DEFAULT_DEPTH
   }
-
-  const baseHeight = style.coverHeight || defaultHeight
-  const baseDepth = style.coverDepth || defaultDepth
 
   // Grosor del lomo calculado a partir de las páginas reales
   const spineThickness = calcularGrosor(item.pages)
