@@ -45,6 +45,8 @@ import BookConsole from '@/scene/books/BookConsole'
 import type { OccluderBox } from '@/scene/books/BookConsole'
 // Recuadro para seleccionar varios libros (Ctrl + arrastrar)
 import SelectionBox, { MIN_BOX_SIZE } from '@/scene/books/SelectionBox'
+// Contador de rendimiento (solo con ?stats en la dirección)
+import RenderStats from '@/scene/core/RenderStats'
 // Modelo del manifiesto colocado y escalado (la katana de encima de las estanterías)
 import { Lantern, ModelProp } from '@/scene/garden/GardenProps'
 // Importación de la función pura de colocación en pared desde utils
@@ -639,6 +641,7 @@ function Experience({ onSelectBook, flippedIsbns, readingStatus, onSetStatus, sa
 
       {/* Selección de varios libros con Ctrl + arrastrar */}
       <SelectionBox onSelect={addToSelection} />
+      <RenderStats />
 
       {/* Lo que cambia con la hora de la ciudad de los ajustes: niebla, entorno, luces y cielo */}
       <DayCycle settings={collection.settings} windowOpen={windowOpen} />
