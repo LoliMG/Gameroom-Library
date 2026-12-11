@@ -15,9 +15,11 @@ export const POSTER_FRAMED_HEIGHT = 0.7
 const FRAME_DEPTH = 0.02
 const FRAME_COLOR = '#3b2a1e'
 const GAP = 0.12
+// Ancho máximo de la portada del póster en píxeles: se ve más grande que en las baldas
+const POSTER_COVER_MAX_WIDTH = 512
 
 function Poster({ book, position, onSelect }: { book: Book; position: Vector3Tuple; onSelect: (book: Book) => void }) {
-  const cover = useCover(book.cover)
+  const cover = useCover(book.cover, POSTER_COVER_MAX_WIDTH)
   // La portada es la cara del libro de fondo × alto (en los libros, depth es el ancho de la portada)
   const width = POSTER_HEIGHT * (book.depth / book.height)
   return (

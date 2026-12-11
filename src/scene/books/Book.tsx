@@ -29,6 +29,11 @@ const LOCATED_SPARKLES_RISE = 0.06
 
 // Cinta de marcapáginas de los libros empezados: asoma por arriba y cuelga por el lomo, más larga cuanto más se lleva
 // (en fracción del alto del libro), estrecha y pegada al borde de la portada para no tapar el título
+// Lomo a la mitad de resolución (128 × 512): en la balda no se ve más detalle y ocupa cuatro veces menos memoria
+const SPINE_SCALE = 0.5
+// Portada en la balda: ancho máximo en píxeles (la grande está en la ficha del libro)
+const COVER_MAX_WIDTH = 256
+
 const RIBBON_MIN_LENGTH = 0.1
 const RIBBON_MAX_LENGTH = 0.6
 const RIBBON_WIDTH = 0.007
@@ -83,7 +88,7 @@ interface BookProps {
 
 // En este archivo, "Book" es el componente; el tipo del libro se importa como BookData
 function Book({ position, rotationY = 0, width, height, depth, onSelect, onGrab, book, selected = false, located = false, progress }: BookProps) {
-  const coverTexture = useCover(book.cover)
+  const coverTexture = useCover(book.cover, COVER_MAX_WIDTH)
 
   // Libros sin paleta calibrada a mano: los colores del lomo y la contraportada salen de su portada
   const styledBook = useMemo(
@@ -93,7 +98,7 @@ function Book({ position, rotationY = 0, width, height, depth, onSelect, onGrab,
   )
 
   // Generación procedimental en Canvas 2D del lomo (con autor, título grande y editorial)
-  const spineTexture = useMemo(() => generateSpineTexture(styledBook), [styledBook])
+  const spineTexture = useMemo(() => generateSpineTexture(styledBook, SPINE_SCALE), [styledBook])
 
   // Generación procedimental en Canvas 2D de la contraportada (con sinopsis y código de barras)
   const backTexture = useMemo(() => generateBackCoverTexture(styledBook), [styledBook])

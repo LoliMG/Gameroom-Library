@@ -7,22 +7,27 @@ export type SpineSource = Pick<Book, 'title' | 'author' | 'publisher' | 'spineTi
 export type BackCoverSource = Pick<Book, 'title' | 'author' | 'publisher' | 'synopsis' | 'isbn'> & BookPalette
 
 /**
- * Genera la textura del lomo del libro (Spine) con Canvas 2D
+ * Genera la textura del lomo del libro (Spine) con Canvas 2D. scale: tamaño del lienzo respecto a 256 × 1024 (la
+ * estantería usa la mitad; la vista en grande, el tamaño completo)
  * Título con tamaño maximizado para lectura clara a distancia, calibrado con la portada oficial:
  * - Autor arriba
  * - Título grande en vertical en el centro (rotado 90º, solo título del libro sin la saga)
  * - Editorial abajo con marco decorativo
  */
-export function generateSpineTexture(book: SpineSource): CanvasTexture | null {
+export function generateSpineTexture(book: SpineSource, scale = 1): CanvasTexture | null {
   const canvas = document.createElement('canvas')
-  canvas.width = 256
-  canvas.height = 1024
+  // Se dibuja siempre en coordenadas de 256 × 1024; scale reduce el lienzo (y su memoria gráfica) sin cambiar el dibujo
+  const W = 256
+  const H = 1024
+  canvas.width = W * scale
+  canvas.height = H * scale
   const ctx = canvas.getContext('2d')
   if (!ctx) return null
+  ctx.scale(scale, scale)
 
   // 1. Fondo: degradado vertical fiel a la portada
   if (book.spineGradient) {
-    const bgGrad = ctx.createLinearGradient(0, 0, 0, canvas.height)
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, H)
     bgGrad.addColorStop(0, book.spineGradient.top)
     bgGrad.addColorStop(0.5, book.spineGradient.mid)
     bgGrad.addColorStop(1, book.spineGradient.bottom)
@@ -30,11 +35,11 @@ export function generateSpineTexture(book: SpineSource): CanvasTexture | null {
   } else {
     ctx.fillStyle = '#1a1a1a'
   }
-  ctx.fillRect(0, 0, canvas.width, canvas.height)
+  ctx.fillRect(0, 0, W, H)
 
   // 2. Sombreado cilíndrico realista de volumen 3D
   const isLightSpine = book.spineTitleColor === '#0a0a0a' || book.spineTitleColor === '#080808'
-  const grad = ctx.createLinearGradient(0, 0, canvas.width, 0)
+  const grad = ctx.createLinearGradient(0, 0, W, 0)
   if (isLightSpine) {
     grad.addColorStop(0, 'rgba(0, 0, 0, 0.28)')
     grad.addColorStop(0.2, 'rgba(255, 255, 255, 0.1)')
@@ -49,7 +54,7 @@ export function generateSpineTexture(book: SpineSource): CanvasTexture | null {
     grad.addColorStop(1, 'rgba(0, 0, 0, 0.6)')
   }
   ctx.fillStyle = grad
-  ctx.fillRect(0, 0, canvas.width, canvas.height)
+  ctx.fillRect(0, 0, W, H)
 
   const ribsColor = book.spineRibsColor || '#d4af37'
   const authorColor = book.spineAuthorColor || '#ffffff'
@@ -61,16 +66,16 @@ export function generateSpineTexture(book: SpineSource): CanvasTexture | null {
   ctx.lineWidth = 3
   ctx.beginPath()
   ctx.moveTo(25, 42)
-  ctx.lineTo(canvas.width - 25, 42)
+  ctx.lineTo(W - 25, 42)
   ctx.moveTo(40, 49)
-  ctx.lineTo(canvas.width - 40, 49)
+  ctx.lineTo(W - 40, 49)
   ctx.stroke()
 
   ctx.beginPath()
-  ctx.moveTo(40, canvas.height - 49)
-  ctx.lineTo(canvas.width - 40, canvas.height - 49)
-  ctx.moveTo(25, canvas.height - 42)
-  ctx.lineTo(canvas.width - 25, canvas.height - 42)
+  ctx.moveTo(40, H - 49)
+  ctx.lineTo(W - 40, H - 49)
+  ctx.moveTo(25, H - 42)
+  ctx.lineTo(W - 25, H - 42)
   ctx.stroke()
 
   // 4. Nombre del autor (parte superior del lomo)
@@ -78,19 +83,19 @@ export function generateSpineTexture(book: SpineSource): CanvasTexture | null {
   ctx.font = '600 23px "Times New Roman", Georgia, serif'
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.fillText(book.author.toUpperCase(), canvas.width / 2, 88)
+  ctx.fillText(book.author.toUpperCase(), W / 2, 88)
 
   // Separador bajo el autor
   ctx.strokeStyle = ribsColor
   ctx.lineWidth = 1
   ctx.beginPath()
   ctx.moveTo(55, 115)
-  ctx.lineTo(canvas.width - 55, 115)
+  ctx.lineTo(W - 55, 115)
   ctx.stroke()
 
   // 5. Título del libro: el del lomo si lo tiene (sin la saga), y si no el título sin lo que va entre paréntesis
   ctx.save()
-  ctx.translate(canvas.width / 2, canvas.height / 2)
+  ctx.translate(W / 2, H / 2)
   ctx.rotate(Math.PI / 2)
   ctx.fillStyle = titleColor
 
@@ -109,14 +114,15 @@ export function generateSpineTexture(book: SpineSource): CanvasTexture | null {
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
 
+  // Las sombras del texto van en píxeles del lienzo (no les afecta ctx.scale): se escalan a mano
   if (isLightSpine) {
     ctx.shadowColor = 'rgba(255, 255, 255, 0.45)'
-    ctx.shadowBlur = 3
+    ctx.shadowBlur = 3 * scale
   } else {
     ctx.shadowColor = 'rgba(0, 0, 0, 0.85)'
-    ctx.shadowBlur = 6
-    ctx.shadowOffsetX = 2
-    ctx.shadowOffsetY = 2
+    ctx.shadowBlur = 6 * scale
+    ctx.shadowOffsetX = 2 * scale
+    ctx.shadowOffsetY = 2 * scale
   }
 
   ctx.fillText(cleanTitle, 0, 0)
@@ -126,13 +132,13 @@ export function generateSpineTexture(book: SpineSource): CanvasTexture | null {
   ctx.save()
   ctx.strokeStyle = ribsColor
   ctx.lineWidth = 1.5
-  ctx.strokeRect(35, canvas.height - 110, canvas.width - 70, 48)
+  ctx.strokeRect(35, H - 110, W - 70, 48)
 
   ctx.fillStyle = publisherColor
   ctx.font = 'bold 22px "Times New Roman", Georgia, sans-serif'
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.fillText((book.publisher || '').toUpperCase(), canvas.width / 2, canvas.height - 86)
+  ctx.fillText((book.publisher || '').toUpperCase(), W / 2, H - 86)
   ctx.restore()
 
   const texture = new CanvasTexture(canvas)
@@ -146,15 +152,17 @@ export function generateSpineTexture(book: SpineSource): CanvasTexture | null {
  */
 export function generateBackCoverTexture(book: BackCoverSource): CanvasTexture | null {
   const canvas = document.createElement('canvas')
-  // Se dibuja en coordenadas de 768 × 1152 sobre un lienzo de la mitad: desde la balda se ve igual y la textura ocupa
-  // cuatro veces menos memoria gráfica (la sinopsis para leer está en la vista en grande, BookViewer, como texto)
+  // Se dibuja en coordenadas de 768 × 1152 sobre un lienzo de la cuarta parte: en la balda la contraportada da a los
+  // libros de al lado y apenas se ve, y así ocupa dieciséis veces menos memoria gráfica (la sinopsis para leer está en
+  // la vista en grande, BookViewer, como texto)
   const W = 768
   const H = 1152
-  canvas.width = W / 2
-  canvas.height = H / 2
+  const SCALE = 0.25
+  canvas.width = W * SCALE
+  canvas.height = H * SCALE
   const ctx = canvas.getContext('2d')
   if (!ctx) return null
-  ctx.scale(0.5, 0.5)
+  ctx.scale(SCALE, SCALE)
 
   // Fondo
   ctx.fillStyle = book.backColor || '#1c1524'
