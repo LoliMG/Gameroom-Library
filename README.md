@@ -1,76 +1,154 @@
-# Rincón de Lectura
+<div align="center">
 
-Una sala de lectura en 3D interactiva que se puede recorrer desde el navegador: estanterías con tus libros físicos y digitales, un rincón con sofá y chimenea, un jardín tras el ventanal que sigue la hora solar y el tiempo meteorológico reales de tu ciudad, y una pantalla en la pared para gestionar toda tu colección.
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:120a05,50:4a2a12,100:c0853a&height=220&section=header&text=Gameroom%20Library&fontSize=60&fontColor=fff4e0&fontAlignY=36&desc=A%20cozy%203D%20reading%20room%20you%20can%20walk%20through%20in%20your%20browser&descAlignY=58&descSize=18&animation=fadeIn" width="100%" alt="Gameroom Library" />
 
-**👉 Entra en [gameroom-library.vercel.app](https://gameroom-library.vercel.app)**: crea tu cuenta y tendrás tu propia sala.
+<a href="https://gameroom-library.vercel.app"><img src="https://img.shields.io/badge/📚_Enter_the_room-c0853a?style=for-the-badge" alt="Enter the room" /></a>
+<img src="https://img.shields.io/badge/React-20232a?style=for-the-badge&logo=react" alt="React" />
+<img src="https://img.shields.io/badge/TypeScript-20232a?style=for-the-badge&logo=typescript" alt="TypeScript" />
+<img src="https://img.shields.io/badge/Three.js-20232a?style=for-the-badge&logo=threedotjs" alt="Three.js" />
+<img src="https://img.shields.io/badge/Vite-20232a?style=for-the-badge&logo=vite" alt="Vite" />
+<img src="https://img.shields.io/badge/Supabase-20232a?style=for-the-badge&logo=supabase" alt="Supabase" />
 
-Desarrollado con **React**, **Vite**, **React Three Fiber** (Three.js), **TypeScript** y **Supabase**.
+<br/><br/>
 
-Todas las funciones y controles detallados están explicados en [docs/FUNCIONALIDADES.md](docs/FUNCIONALIDADES.md).
+<a href="https://gameroom-library.vercel.app"><img src="https://loli-mariscal.vercel.app/assets/GameroomLibrary/room-1.webp" width="100%" alt="The reading room by the fireplace" /></a>
+
+<table>
+<tr>
+<td width="50%"><img src="https://loli-mariscal.vercel.app/assets/GameroomLibrary/room-2.webp" alt="Fireplace, sofa and wall screen" /></td>
+<td width="50%"><img src="https://loli-mariscal.vercel.app/assets/GameroomLibrary/room-3.webp" alt="Bookshelves and the garden window" /></td>
+</tr>
+</table>
+
+</div>
+
+An interactive 3D reading room you can explore from your browser: bookshelves filled with your physical and digital books, a cozy corner with a sofa and a fireplace, a garden behind the window that follows the **real sun position and weather of your city**, and a screen on the wall to manage your whole collection.
+
+**👉 Step inside at [gameroom-library.vercel.app](https://gameroom-library.vercel.app)**: create an account and get your own room.
 
 ---
 
-## 🌟 Características principales
+## 🌟 Features
 
-- **Salón en 3D interactivo**: camina en primera persona, explora las estanterías, siéntate junto al fuego, interactúa con la chimenea, la lámpara, las velas, el ventanal, el gramófono o acaricia al gato.
-- **Cuentas y privacidad con Supabase**: registro e inicio de sesión seguros (Supabase Auth). Cada persona tiene su propia biblioteca independiente y privada gracias a reglas RLS (Row Level Security) en Postgres.
-- **Gestión completa de la colección**: pantalla integrada en la pared para buscar libros, filtrar por estado (acabados, leyendo, sin leer), por formato (novela o manga) o etiquetas, marcar favoritos, cambiar estados en lote y localizar cualquier libro en la sala con una diana que lo ilumina.
-- **Añadir y editar libros**: buscador por ISBN o título conectado a catálogos (Open Library y, con clave, Google Books) o formulario manual con subida de imagen de portada. Edita datos o elimina libros con facilidad.
-- **Lector de libros digitales integrado**: añade tus propios archivos **EPUB** o **PDF** a cualquier libro desde su ficha. Se guardan solo en tu propio navegador (**IndexedDB**, hasta 300 MB por archivo), sin subirse a ningún servidor. Incluye cambio de página natural, subrayados con notas de colores y marcadores de página.
-- **Diario de lecturas y retos**: fija tu reto de lectura anual, consulta tu calendario de lecturas con días coloreados, anota valoraciones (1 a 5 estrellas), reseñas y relecturas, y genera el resumen estadístico «✨ Ver mi año».
-- **Tablero de corcho decorativo**: cuelga notas adhesivas de colores, pegatinas temáticas y frases favoritas de tus lecturas. Todo lo que pongas se refleja en el corcho 3D de la pared.
-- **Modo concentración**: temporizador de lectura (10 a 60 min) con cuenta atrás, campana al finalizar y gato durmiendo junto al fuego durante la sesión.
-- **Foto del rincón**: captura postal descargable de la vista 3D con sello y fecha.
-- **Atmósfera viva**: la iluminación solar y el clima exterior (lluvia, nieve, tormenta, niebla) se sincronizan en directo con las coordenadas reales de la ciudad que elijas.
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 🛋️ A room to explore
+Walk around in first person, browse the shelves, sit by the fire and interact with the fireplace, the lamp, the candles, the window, the gramophone… or pet the cat 🐈‍⬛.
+
+### 🌦️ A living atmosphere
+Sunlight and outdoor weather (rain, snow, storms, fog) sync live with the real coordinates of the city you choose.
+
+### 🔐 Private accounts
+Secure sign-up and login with Supabase Auth. Every user gets their own private library, enforced with **Row Level Security** policies in Postgres.
+
+### 📖 Built-in e-book reader
+Attach your own **EPUB** or **PDF** files to any book. They stay in your browser (**IndexedDB**, up to 300 MB per file) and are never uploaded. Natural page turns, color highlights with notes, and bookmarks.
+
+</td>
+<td width="50%" valign="top">
+
+### 🗂️ Full collection management
+A screen on the wall to search, filter by status (read, reading, unread), format (novel or manga) or tags, mark favorites, bulk-edit, and find any book in the room with a spotlight that lights it up.
+
+### ➕ Add and edit books
+Search by ISBN or title in Open Library (and Google Books with an API key), or add books by hand with your own cover image.
+
+### 📅 Reading journal & challenges
+Set a yearly reading goal, check a color-coded reading calendar, add ratings, reviews and re-reads, and generate a **"✨ My year in books"** summary.
+
+### 📌 Cork board, focus mode & photos
+Pin sticky notes, stickers and favorite quotes to a 3D cork board. Start a reading timer (10 to 60 min) while the cat sleeps by the fire, and take a postcard-style photo of your room.
+
+</td>
+</tr>
+</table>
 
 ---
 
-## 📁 Estructura del proyecto
+## 🛠️ Tech highlights
+
+| Area | How it's done |
+|---|---|
+| **3D scene** | React Three Fiber + Drei, first-person camera with collisions, post-processing and PBR textures |
+| **Dynamic environment** | Solar cycle and live weather from the Open-Meteo API, driving lights, sky, rain and snow |
+| **Backend** | Supabase (Postgres, Auth, Storage) with SQL migrations and RLS policies |
+| **Offline files** | EPUB/PDF storage in IndexedDB, rendered with epub.js and PDF.js |
+| **Type safety** | TypeScript across the app, with shared types in `types.ts` |
+| **Checks** | Automated scripts for shelf layout, daylight, diary, RLS rules and backups (`npm run check`) |
+
+---
+
+## 🚀 Run it locally
+
+```bash
+npm install
+npm run dev
+```
+
+You'll need your own Supabase project: run the SQL files in [`supabase/migrations`](supabase/migrations) and create a `.env` file with `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
+
+---
+
+## 📁 Project structure
 
 ```text
 src/
-├── assets/             # Texturas PBR, sonidos ambientales y modelos 3D (.glb)
-├── components/         # Interfaz HTML:
-│   ├── reader/         # Lector digital para EPUB y PDF (subrayados, notas y marcadores)
-│   ├── AuthScreen.tsx  # Pantalla de registro, inicio de sesión y recuperación
-│   ├── BookDashboard.tsx # Pantalla de la biblioteca en la pared (búsqueda, filtros, etc.)
-│   ├── BookDetailPanel.tsx # Ficha del libro, subir/quitar EPUB o PDF, voltear y progreso
-│   ├── BookViewer.tsx  # Visor 3D en primer plano para girar el libro y ver sinopsis
-│   ├── BoardEditor.tsx # Editor del tablero de corcho (pósits, pegatinas y frases)
-│   ├── DiaryPanel.tsx  # Panel del diario de lecturas, reto del año y resumen anual
-│   ├── FocusTimer.tsx  # Temporizador del modo concentración
-│   └── PhotoButton.tsx # Captura fotográfica de la sala en formato postal
-├── data/               # Configuración de libros, estilos y manifiesto de modelos
-├── hooks/              # Hooks de React (ambiente, ciclo solar, clima y texturas)
-├── scene/              # Escena 3D (React Three Fiber):
-│   ├── core/           # Cámara en primera persona, iluminación, colisiones y postprocesado
-│   ├── room/           # Estructura: suelo, paredes, ventanal, puerta, techo y alfombra
-│   ├── shelves/        # Estanterías y distribución inteligente de volúmenes
-│   ├── books/          # Modelado 3D de lomos, libros y pantalla mural
-│   ├── decor/          # Sofá, chimenea, gato con animaciones, gramófono, corcho y atrezo
-│   └── garden/         # Jardín exterior: cielo dinámico, lluvia, nieve y farolillos
-├── styles/             # Hojas de estilo CSS modulares
-├── types.ts            # Definiciones de tipos TypeScript compartidos
-└── utils/              # Clientes de API y utilidades:
-    ├── supabase.ts     # Cliente y utilidades de Supabase
-    ├── ebookStore.ts   # Almacén de archivos EPUB/PDF en el navegador (IndexedDB)
-    ├── libraryApi.ts   # Sincronización de estado de la biblioteca en Supabase
-    ├── readerApi.ts    # Lecturas, subrayados y marcadores en Supabase
-    ├── diaryApi.ts     # Gestión del diario de lecturas en Supabase
-    ├── catalogApi.ts   # Búsqueda, alta, edición y baja de libros
-    └── weatherApi.ts   # Tiempo real de la ciudad (Open-Meteo)
+├── assets/             # PBR textures, ambient sounds and 3D models (.glb)
+├── components/         # HTML interface:
+│   ├── reader/         # EPUB and PDF reader (highlights, notes and bookmarks)
+│   ├── AuthScreen.tsx  # Sign-up, login and password recovery
+│   ├── BookDashboard.tsx # Library screen on the wall (search, filters, etc.)
+│   ├── BookDetailPanel.tsx # Book details, attach/remove EPUB or PDF, progress
+│   ├── BookViewer.tsx  # Close-up 3D viewer to turn the book and read the synopsis
+│   ├── BoardEditor.tsx # Cork board editor (sticky notes, stickers and quotes)
+│   ├── DiaryPanel.tsx  # Reading journal, yearly challenge and annual summary
+│   ├── FocusTimer.tsx  # Focus mode timer
+│   └── PhotoButton.tsx # Postcard-style photo of the room
+├── data/               # Book settings, styles and model manifest
+├── hooks/              # React hooks (ambience, solar cycle, weather and textures)
+├── scene/              # 3D scene (React Three Fiber):
+│   ├── core/           # First-person camera, lighting, collisions and post-processing
+│   ├── room/           # Floor, walls, window, door, ceiling and rug
+│   ├── shelves/        # Bookshelves and smart book layout
+│   ├── books/          # 3D spines, books and wall screen
+│   ├── decor/          # Sofa, fireplace, animated cat, gramophone, cork board and props
+│   └── garden/         # Outdoor garden: dynamic sky, rain, snow and lanterns
+├── styles/             # Modular CSS stylesheets
+├── types.ts            # Shared TypeScript types
+└── utils/              # API clients and helpers:
+    ├── supabase.ts     # Supabase client and helpers
+    ├── ebookStore.ts   # In-browser EPUB/PDF storage (IndexedDB)
+    ├── libraryApi.ts   # Library state sync with Supabase
+    ├── readerApi.ts    # Reading progress, highlights and bookmarks in Supabase
+    ├── diaryApi.ts     # Reading journal in Supabase
+    ├── catalogApi.ts   # Search, add, edit and delete books
+    └── weatherApi.ts   # Live city weather (Open-Meteo)
 supabase/
-└── migrations/         # Migraciones SQL para Supabase (tablas, RLS y Storage)
-server/                 # API local de npm run dev (por ahora, buscar y añadir libros)
-scripts/                # Pruebas automáticas e importación a Supabase
-docs/                   # Documentación detallada del proyecto
+└── migrations/         # SQL migrations (tables, RLS and Storage)
+server/                 # Local API for npm run dev (book search and import)
+scripts/                # Automated checks and Supabase import
+docs/                   # Detailed project documentation
 ```
 
 ---
 
-## 📜 Documentación y créditos
+## 📜 Docs & credits
 
-- **Funcionalidades detalladas**: manual completo con todo lo que puedes hacer en la sala, en [docs/FUNCIONALIDADES.md](docs/FUNCIONALIDADES.md).
-- **Créditos y licencias**: autorías y licencias de los modelos 3D y texturas utilizados, en [docs/CREDITS.md](docs/CREDITS.md).
+- **Full feature guide** (in Spanish): [docs/FUNCIONALIDADES.md](docs/FUNCIONALIDADES.md)
+- **Credits & licenses** for the 3D models and textures: [docs/CREDITS.md](docs/CREDITS.md)
 
-Las portadas y los títulos de los libros pertenecen a sus respectivos autores y editoriales; se emplean con fines ilustrativos y de visualización de la biblioteca personal.
+Book covers and titles belong to their respective authors and publishers; they are shown for illustrative purposes as part of a personal library.
+
+---
+
+<div align="center">
+
+Made with ☕ and 📚 by **Loli Mariscal**
+<br/>
+[Portfolio](https://loli-mariscal.vercel.app/) · [LinkedIn](https://www.linkedin.com/in/loli-mariscal-gonzalez-466416330) · [GitHub](https://github.com/LoliMG)
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:c0853a,50:4a2a12,100:120a05&height=100&section=footer" width="100%" alt="" />
+
+</div>
