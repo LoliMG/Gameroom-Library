@@ -9,15 +9,16 @@ const REFRESH_MS = 500
 // Las mipmaps (copias reducidas para ver de lejos) suman un tercio a cada textura
 const MIPMAP_FACTOR = 4 / 3
 
-// Memoria de las texturas de la escena (RGBA, 4 bytes por píxel): cuenta cada textura una vez
+// Memoria de las texturas de la escena (RGBA, 4 bytes por píxel). Cuenta cada imagen una vez: las copias de una
+// textura (clone) comparten la imagen (source) y three.js la sube a la gráfica una sola vez
 function textureMegabytes(materials: Set<Material>): number {
-  const seen = new Set<Texture>()
+  const seen = new Set<Texture['source']>()
   let bytes = 0
   for (const material of materials) {
     for (const value of Object.values(material)) {
       const texture = value as Texture | null
-      if (!texture?.isTexture || seen.has(texture)) continue
-      seen.add(texture)
+      if (!texture?.isTexture || seen.has(texture.source)) continue
+      seen.add(texture.source)
       const { width = 0, height = 0 } = (texture.image ?? {}) as { width?: number; height?: number }
       bytes += width * height * 4 * (texture.generateMipmaps ? MIPMAP_FACTOR : 1)
     }
