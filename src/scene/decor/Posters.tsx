@@ -1,9 +1,8 @@
 // Pósters de los libros favoritos colgados sobre la chimenea: la portada en un marco fino de madera. Al pulsarlos, la
 // ficha del libro
-// Cada libro espera a su portada y, si no carga, solo desaparece ese libro
+// Cada libro espera a su portada y, si falla al dibujarse, solo desaparece ese libro
 import CoverBoundary from '@/scene/shared/CoverBoundary'
-import { useTexture } from '@react-three/drei'
-import { SRGBColorSpace } from 'three'
+import useCover from '@/hooks/useCover'
 import type { Vector3Tuple } from 'three'
 import type { Book } from '@/types'
 import Clickable from '@/scene/shared/Clickable'
@@ -18,9 +17,7 @@ const FRAME_COLOR = '#3b2a1e'
 const GAP = 0.12
 
 function Poster({ book, position, onSelect }: { book: Book; position: Vector3Tuple; onSelect: (book: Book) => void }) {
-  const cover = useTexture(book.cover, (texture) => {
-    texture.colorSpace = SRGBColorSpace
-  })
+  const cover = useCover(book.cover)
   // La portada es la cara del libro de fondo × alto (en los libros, depth es el ancho de la portada)
   const width = POSTER_HEIGHT * (book.depth / book.height)
   return (

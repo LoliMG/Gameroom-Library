@@ -419,7 +419,7 @@ function BookDashboard({ books, readingStatus, onSetStatus, onOpenBook, onLocate
                       {isFavorite(book) ? '★' : '☆'}
                     </button>
                     <button type="button" className="dashboard-card-open" onClick={() => onOpenBook(book)}>
-                      <img src={book.cover} alt="" className="dashboard-cover" />
+                      <img src={book.cover} alt="" className="dashboard-cover" loading="lazy" />
                       <span className="dashboard-card-title">{book.title}</span>
                       <span className={`dashboard-badge status-${status}`}>{READING_LABELS[status]}</span>
                     </button>

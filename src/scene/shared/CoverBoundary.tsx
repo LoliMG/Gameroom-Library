@@ -1,5 +1,6 @@
-// Envoltorio de cada libro de la sala mientras carga su portada (Suspense) y por si no carga (límite de errores):
-// una portada que falla (red, 429 de Supabase…) solo quita ese libro, en vez de tumbar toda la escena 3D
+// Envoltorio de cada libro de la sala mientras carga su portada (Suspense) y por si falla al dibujarse (límite de
+// errores): solo se quita ese libro, en vez de tumbar toda la escena 3D. Si la portada no llega no hay error: useCover
+// devuelve una lisa
 import { Component, Suspense } from 'react'
 import type { ReactNode } from 'react'
 
@@ -16,7 +17,7 @@ class CoverBoundary extends Component<CoverBoundaryProps, { failed: boolean }> {
   }
 
   componentDidCatch(error: Error) {
-    console.warn('[sala] No se pudo cargar una portada; ese libro no se muestra:', error.message)
+    console.warn('[sala] Un libro ha fallado al dibujarse y no se muestra:', error.message)
   }
 
   render() {

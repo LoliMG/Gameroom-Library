@@ -1,6 +1,6 @@
 // Pila "por leer" en el suelo junto al sofá: los libros que se mandan a ella desde su ficha, tumbados uno encima de otro
 // (el primero abajo), cada uno algo girado y desplazado para que parezca un montón de verdad. Al pulsar uno, su ficha
-// Cada libro espera a su portada y, si no carga, solo desaparece ese libro
+// Cada libro espera a su portada y, si falla al dibujarse, solo desaparece ese libro
 import CoverBoundary from '@/scene/shared/CoverBoundary'
 import type { Vector3Tuple } from 'three'
 import type { Book as BookData } from '@/types'

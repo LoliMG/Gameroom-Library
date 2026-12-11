@@ -1,4 +1,4 @@
-// Cada libro espera a su portada y, si no carga, solo desaparece ese libro
+// Cada libro espera a su portada y, si falla al dibujarse, solo desaparece ese libro
 import CoverBoundary from '@/scene/shared/CoverBoundary'
 import type { ThreeEvent } from '@react-three/fiber'
 import type { Book as BookData, Placement } from '@/types'

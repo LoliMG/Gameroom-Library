@@ -2,10 +2,11 @@ import { useEffect, useMemo } from 'react'
 // Tipo de los eventos de puntero de React Three Fiber (llevan además el punto 3D tocado, el objeto, etc.)
 import type { ThreeEvent } from '@react-three/fiber'
 import type { Book as BookData } from '@/types'
-// Hook useTexture de drei para la carga reactiva de la textura de portada; Sparkles para el humillo del libro localizado
-import { Sparkles, useTexture } from '@react-three/drei'
+// Sparkles de drei para el humillo del libro localizado
+import { Sparkles } from '@react-three/drei'
+import useCover from '@/hooks/useCover'
 // Espacio de color de la portada, caja del libro y su material
-import { BoxGeometry, BufferAttribute, MeshStandardMaterial, SRGBColorSpace } from 'three'
+import { BoxGeometry, BufferAttribute, MeshStandardMaterial } from 'three'
 // Importación de los generadores de texturas de lomo, contraportada y cantos de hojas
 import {
   generateSpineTexture,
@@ -82,15 +83,12 @@ interface BookProps {
 
 // En este archivo, "Book" es el componente; el tipo del libro se importa como BookData
 function Book({ position, rotationY = 0, width, height, depth, onSelect, onGrab, book, selected = false, located = false, progress }: BookProps) {
-  // Carga reactiva de la textura de la portada con useTexture y espacio de color sRGB
-  const coverTexture = useTexture(book.cover, (loadedTexture) => {
-    loadedTexture.colorSpace = SRGBColorSpace
-  })
+  const coverTexture = useCover(book.cover)
 
   // Libros sin paleta calibrada a mano: los colores del lomo y la contraportada salen de su portada
   const styledBook = useMemo(
-    // (la imagen de una textura cargada con useTexture es un <img>)
-    () => (book.spineGradient ? book : { ...book, ...paletteFromCover(coverTexture.image as HTMLImageElement) }),
+    // (la imagen de la textura es un <img>, o un <canvas> si la portada no ha llegado)
+    () => (book.spineGradient ? book : { ...book, ...paletteFromCover(coverTexture.image as HTMLImageElement | HTMLCanvasElement) }),
     [book, coverTexture]
   )
 

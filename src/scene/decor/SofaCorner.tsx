@@ -1,6 +1,6 @@
 // Importación de useMemo de React para clonar y configurar los modelos 3D
 import { useMemo, useState } from 'react'
-// El libro de la mesa espera a su portada y, si no carga, solo desaparece ese libro
+// El libro de la mesa espera a su portada y, si falla al dibujarse, solo desaparece ese libro
 import CoverBoundary from '@/scene/shared/CoverBoundary'
 // useGLTF de @react-three/drei para cargar los modelos
 import { useGLTF } from '@react-three/drei'
