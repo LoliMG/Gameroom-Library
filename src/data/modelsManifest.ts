@@ -240,7 +240,7 @@ export const modelsManifest = {
     },
   },
 
-  // Tramo de muro de piedra con un pilar en cada extremo (se repite alrededor de la casa y el jardín; texturas: ~100 MB)
+  // Tramo de muro de piedra con un pilar en cada extremo (se repite alrededor de la casa y el jardín)
   stoneWall: {
     url: stoneWallUrl,
     file: 'other/stone_wall.glb',
@@ -264,7 +264,7 @@ export const modelsManifest = {
     },
   },
 
-  // Guerrero (sacerdote caído) de pie en el jardín, junto al banco. Simplificado de 1,9 millones a ~221 000 triángulos (24 MB); sin Meshopt porque turnHead edita sus vértices
+  // Guerrero (sacerdote caído) de pie en el jardín, junto al banco. Simplificado de 1,9 millones a ~138 000 triángulos
   warrior: {
     url: warriorUrl,
     file: 'other/warrior.glb',
@@ -348,7 +348,7 @@ export const modelsManifest = {
     },
   },
 
-  // Plano de césped de 4 × 4 m con material PBR; su material cubre el suelo del jardín (texturas pesadas: ~27 MB)
+  // Plano de césped de 4 × 4 m con material PBR; su material cubre el suelo del jardín
   grassGround: {
     url: grassGroundUrl,
     file: 'flowers/grass_texture.glb',

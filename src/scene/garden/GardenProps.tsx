@@ -1,7 +1,7 @@
 // useMemo prepara modelos, perfiles y tramos de muro una sola vez; ref y efecto para animar el agua de la fuente
 import { useLayoutEffect, useMemo, useRef } from 'react'
 // Medir las losas del camino y girar la cabeza del guerrero
-import { Box3, MathUtils, Vector3 } from 'three'
+import { Box3, Float32BufferAttribute, MathUtils, Vector3 } from 'three'
 import type { Mesh, MeshStandardMaterial, Object3D, Texture } from 'three'
 // Vector3Tuple: [x, y, z] en metros (el formato que aceptan position y rotation en React Three Fiber)
 import type { Vector3Tuple } from 'three'
@@ -121,10 +121,15 @@ function turnHead(root: Object3D, angle: number, neck: { start: number; end: num
     const fromRoot = toRoot.clone().invert()
     // Copia propia: la geometría original la comparte la caché de useGLTF
     const geometry = mesh.geometry.clone()
-    const position = geometry.attributes.position
+    // Posiciones en decimales: el .glb las trae en enteros de 16 bits y, al girar, se saldrían de su rango
+    const packed = geometry.attributes.position
+    const position = new Float32BufferAttribute(packed.count * 3, 3)
+    geometry.setAttribute('position', position)
     const normals = geometry.attributes.normal
     for (let i = 0; i < position.count; i++) {
-      point.fromBufferAttribute(position, i).applyMatrix4(toRoot)
+      point.fromBufferAttribute(packed, i)
+      position.setXYZ(i, point.x, point.y, point.z)
+      point.applyMatrix4(toRoot)
       if (point.y <= neckStart) continue
       const a = angle * MathUtils.smoothstep(point.y, neckStart, neckEnd)
       const cos = Math.cos(a)
