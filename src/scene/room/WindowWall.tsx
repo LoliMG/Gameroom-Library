@@ -3,8 +3,8 @@ import { useLayoutEffect, useMemo, useRef } from 'react'
 // useFrame abre y cierra las hojas poco a poco
 import { useFrame } from '@react-three/fiber'
 import Clickable from '@/scene/shared/Clickable'
-// Hook useGLTF de drei para carga del modelo GLB
-import { useGLTF } from '@react-three/drei'
+// useModel (useGLTF de drei con texturas KTX2) para carga del modelo GLB
+import useModel from '@/hooks/useModel'
 // Clases de Three.js para dibujar el contorno de la pared y extruirlo con grosor
 import { Box3, MathUtils, Object3D as Pivot, Quaternion, Shape, ExtrudeGeometry, Vector3 } from 'three'
 import type { Material, Mesh, MeshPhysicalMaterial, Object3D } from 'three'
@@ -227,7 +227,7 @@ function WindowWall({
   rotation = [0, 0, 0],
 }: WindowWallProps) {
   // Carga del modelo GLB desde el manifiesto
-  const { scene } = useGLTF(modelsManifest.window.url)
+  const { scene } = useModel(modelsManifest.window.url)
 
   // Clonación y configuración de sombras y materiales de cristal
   const clonedScene = useMemo(() => setupWindowMeshes(scene.clone()), [scene])

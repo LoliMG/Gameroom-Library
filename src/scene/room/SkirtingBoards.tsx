@@ -1,7 +1,7 @@
 // Importación de useMemo de React para preparar la geometría una vez
 import { useMemo } from 'react'
-// useGLTF de drei para cargar el perfil del rodapié
-import { useGLTF } from '@react-three/drei'
+// useModel (useGLTF de drei con texturas KTX2) para cargar el perfil del rodapié
+import useModel from '@/hooks/useModel'
 // BufferAttribute para añadir las coordenadas de textura que el modelo no trae
 import { BufferAttribute } from 'three'
 import type { Mesh, Object3D } from 'three'
@@ -54,7 +54,7 @@ export interface SkirtingSegment {
 }
 
 function SkirtingBoards({ segments }: { segments: SkirtingSegment[] }) {
-  const { scene } = useGLTF(modelsManifest.skirting.url)
+  const { scene } = useModel(modelsManifest.skirting.url)
   const geometry = useMemo(() => createProfileGeometry(scene), [scene])
   const wood = useShelfWood('shelf')
 

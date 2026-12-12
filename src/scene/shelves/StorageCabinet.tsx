@@ -1,7 +1,7 @@
 // Importación de useMemo de React para clonar el modelo una vez
 import { useMemo } from 'react'
-// useGLTF de drei para cargar old_storage_cabinet.glb
-import { useGLTF } from '@react-three/drei'
+// useModel (useGLTF de drei con texturas KTX2) para cargar old_storage_cabinet.glb
+import useModel from '@/hooks/useModel'
 // Manifiesto de modelos 3D
 import { modelsManifest } from '@/data/modelsManifest'
 // Activa sombras en todas las mallas de un modelo clonado
@@ -23,7 +23,7 @@ export const CABINET_LENGTH_PER_HEIGHT = 3.0024
  * (hacia el interior desde la pared a). Lleva userData.collider para que la cámara no lo atraviese.
  */
 function StorageCabinet({ position, height, depth }: { position: [number, number, number]; height: number; depth: number }) {
-  const { scene } = useGLTF(modelsManifest.cabinet.url)
+  const { scene } = useModel(modelsManifest.cabinet.url)
   const cabinet = useMemo(() => enableShadows(scene.clone()), [scene])
   // Escala del frente (alto y largo) y escala del fondo, que solo encoge la profundidad
   const scale = height / ORIGINAL_HEIGHT

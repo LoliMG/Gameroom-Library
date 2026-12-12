@@ -1,6 +1,6 @@
 // Lámpara de pie (floor_lamp.glb) con su luz cálida: encendida al oscurecer, apagada de día
 import { useLayoutEffect, useMemo } from 'react'
-import { useGLTF } from '@react-three/drei'
+import useModel from '@/hooks/useModel'
 import type { Mesh, MeshStandardMaterial, Vector3Tuple } from 'three'
 import { modelsManifest } from '@/data/modelsManifest'
 import { prepareModel } from '@/utils/prepareModel'
@@ -20,7 +20,7 @@ interface FloorLampProps {
 }
 
 function FloorLamp({ position, height, lit }: FloorLampProps) {
-  const { scene } = useGLTF(modelsManifest.floorLamp.url, true, true, withSpecularGlossiness)
+  const { scene } = useModel(modelsManifest.floorLamp.url, withSpecularGlossiness)
   const { wrapper, scale } = useMemo(() => prepareModel(scene, undefined, height), [scene, height])
 
   // La pantalla brilla por el mapa emisivo del modelo (un solo material para toda la lámpara): apagada, sin brillo.

@@ -1,7 +1,7 @@
 // Importación de useMemo de React para preparar el modelo una vez
 import { useMemo } from 'react'
 // useGLTF para cargar el modelo
-import { useGLTF } from '@react-three/drei'
+import useModel from '@/hooks/useModel'
 // Manifiesto de modelos 3D
 import { modelsManifest } from '@/data/modelsManifest'
 import type { ModelName } from '@/data/modelsManifest'
@@ -27,7 +27,7 @@ interface ShelfFigureProps {
 
 function ShelfFigure({ model, height, position, rotationY = 0 }: ShelfFigureProps) {
   // Draco y Meshopt como en el resto de cargas (valores por defecto de drei) más el plugin de materiales antiguos
-  const { scene } = useGLTF(modelsManifest[model].url, true, true, withSpecularGlossiness)
+  const { scene } = useModel(modelsManifest[model].url, withSpecularGlossiness)
   const { wrapper, scale } = useMemo(() => {
     const prepared = prepareModel(scene, undefined, height)
     enableShadows(prepared.wrapper)

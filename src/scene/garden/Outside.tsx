@@ -1,7 +1,8 @@
 // Suspense, useMemo y memo de React
 import { memo, Suspense, useMemo } from 'react'
-// Hook useGLTF de drei para la carga de modelos 3D GLB
-import { Preload, useGLTF } from '@react-three/drei'
+// useModel (useGLTF de drei con texturas KTX2) para la carga de modelos 3D GLB
+import { Preload } from '@react-three/drei'
+import useModel from '@/hooks/useModel'
 // Repetición de las texturas del césped
 import { RepeatWrapping } from 'three'
 import type { MeshStandardMaterial } from 'three'
@@ -208,7 +209,7 @@ function buildSideTrees(random: Random) {
 
 // Suelo del jardín con el material de grass_texture.glb, con sus mapas repetidos para cubrir todo el suelo
 function GardenGround() {
-  const { materials } = useGLTF(modelsManifest.grassGround.url)
+  const { materials } = useModel(modelsManifest.grassGround.url)
   const material = useMemo(() => {
     // El modelo trae un solo material: el del césped
     const ground = (Object.values(materials)[0] as MeshStandardMaterial).clone()

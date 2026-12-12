@@ -1,7 +1,7 @@
 // Importación de useMemo de React para clonar y optimizar la escena del modelo 3D
 import { useMemo } from 'react'
-// Hook useGLTF de drei para cargar modelos GLB
-import { useGLTF } from '@react-three/drei'
+// useModel (useGLTF de drei con texturas KTX2) para cargar modelos GLB
+import useModel from '@/hooks/useModel'
 // Importación del manifiesto centralizado de modelos 3D
 import { modelsManifest } from '@/data/modelsManifest'
 // Activa sombras en todas las mallas de un modelo clonado
@@ -18,7 +18,7 @@ const DEFAULT_SCALE = modelsManifest.roseInAPot.scale
  */
 function PlantPot({ position = [0, -1.0, 0], scale = DEFAULT_SCALE, rotationY = 0 }: { position?: Vector3Tuple; scale?: number; rotationY?: number }) {
   // Carga del modelo GLB a través de la URL gestionada por Vite en modelsManifest
-  const { scene } = useGLTF(modelsManifest.roseInAPot.url)
+  const { scene } = useModel(modelsManifest.roseInAPot.url)
 
   // Clonación y configuración de sombras para evitar interferencias si se usa varias veces
   const clonedScene = useMemo(() => enableShadows(scene.clone()), [scene])

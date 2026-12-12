@@ -5,8 +5,9 @@ import { Box3, Float32BufferAttribute, MathUtils, Vector3 } from 'three'
 import type { Mesh, MeshStandardMaterial, Object3D, Texture } from 'three'
 // Vector3Tuple: [x, y, z] en metros (el formato que aceptan position y rotation en React Three Fiber)
 import type { Vector3Tuple } from 'three'
-// useGLTF de drei para los modelos; Sparkles para el rocío de la fuente
-import { Sparkles, useGLTF } from '@react-three/drei'
+// useModel (useGLTF de drei con texturas KTX2) para los modelos; Sparkles para el rocío de la fuente
+import { Sparkles } from '@react-three/drei'
+import useModel from '@/hooks/useModel'
 // useFrame mueve el agua de la fuente en cada fotograma
 import { useFrame } from '@react-three/fiber'
 // Muchas copias de un modelo, o de una geometría, con una llamada de dibujo por malla (muro y losas del camino)
@@ -72,7 +73,7 @@ interface ModelPropProps {
 
 export function ModelProp({ model, node, height, position, rotation = [0, 0, 0], alphaCutout = true, depthPrepass = false }: ModelPropProps) {
   // Con el plugin de specular-glossiness: el cojín pez y la fuente usan esa extensión y sin él salen blancos, sin texturas
-  const { scene } = useGLTF(modelsManifest[model].url, true, true, withSpecularGlossiness)
+  const { scene } = useModel(modelsManifest[model].url, withSpecularGlossiness)
   const { wrapper, scale } = useMemo(
     () => prepareModel(scene, node, height, { alphaCutout, depthPrepass }),
     [scene, node, height, alphaCutout, depthPrepass]
@@ -119,7 +120,7 @@ function turnHead(root: Object3D, angle: number, neck: { start: number; end: num
   for (const mesh of meshes) {
     const toRoot = mesh.matrixWorld
     const fromRoot = toRoot.clone().invert()
-    // Copia propia: la geometría original la comparte la caché de useGLTF
+    // Copia propia: la geometría original la comparte la caché de useModel
     const geometry = mesh.geometry.clone()
     // Posiciones en decimales: el .glb las trae en enteros de 16 bits y, al girar, se saldrían de su rango
     const packed = geometry.attributes.position
@@ -154,7 +155,7 @@ function turnHead(root: Object3D, angle: number, neck: { start: number; end: num
  * Guerrero de pie (warrior.glb), con la cabeza girada headTurn radianes respecto al cuerpo.
  */
 export function Warrior({ position, height, rotationY, headTurn }: { position: Vector3Tuple; height: number; rotationY: number; headTurn: number }) {
-  const { scene } = useGLTF(modelsManifest.warrior.url)
+  const { scene } = useModel(modelsManifest.warrior.url)
   const { wrapper, scale } = useMemo(() => {
     const prepared = prepareModel(scene, undefined, height)
     turnHead(prepared.wrapper, headTurn, WARRIOR_NECK)
@@ -171,7 +172,7 @@ export function Warrior({ position, height, rotationY, headTurn }: { position: V
  * Encima, unas gotas de rocío flotando alrededor de la parte alta.
  */
 export function Fountain({ position }: { position: Vector3Tuple }) {
-  const { scene } = useGLTF(modelsManifest.fountain.url, true, true, withSpecularGlossiness)
+  const { scene } = useModel(modelsManifest.fountain.url, withSpecularGlossiness)
   const { wrapper, scale } = useMemo(
     () => prepareModel(scene, undefined, FOUNTAIN_HEIGHT, { alphaCutout: false }),
     [scene]
@@ -231,7 +232,7 @@ export interface PathStone {
  * @param stones - Centro, largo y giro de cada losa
  */
 export function PathStones({ stones, groundY }: { stones: PathStone[]; groundY: number }) {
-  const { scene } = useGLTF(modelsManifest.elderStones.url)
+  const { scene } = useModel(modelsManifest.elderStones.url)
   const { types, material } = useMemo(() => {
     // "null as …": con "= null", TypeScript creería que sigue siendo null tras el traverse
     let mesh = null as Mesh | null

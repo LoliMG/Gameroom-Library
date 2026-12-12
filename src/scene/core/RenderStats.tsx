@@ -2,7 +2,7 @@
 // dibujados (draw calls), triángulos y una estimación de la memoria gráfica de las texturas de la escena
 import { useEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
-import type { Material, Mesh, Texture } from 'three'
+import type { CompressedTexture, Material, Mesh, Texture } from 'three'
 
 const SHOW_STATS = new URLSearchParams(window.location.search).has('stats')
 const REFRESH_MS = 500
@@ -21,7 +21,11 @@ function textureMegabytes(materials: Set<Material>): number {
       if (!texture?.isTexture || seen.has(texture.source)) continue
       seen.add(texture.source)
       const { width = 0, height = 0, depth = 1 } = (texture.image ?? {}) as { width?: number; height?: number; depth?: number }
-      bytes += width * height * depth * 4 * (texture.generateMipmaps ? MIPMAP_FACTOR : 1)
+      // Las comprimidas (KTX2) ocupan lo que sus datos ya preparados para la tarjeta gráfica, con sus reducciones
+      const { mipmaps } = texture as CompressedTexture
+      bytes += (texture as CompressedTexture).isCompressedTexture
+        ? mipmaps.reduce((sum, mipmap) => sum + mipmap.data.byteLength, 0)
+        : width * height * depth * 4 * (texture.generateMipmaps ? MIPMAP_FACTOR : 1)
     }
   }
   return bytes / 1e6

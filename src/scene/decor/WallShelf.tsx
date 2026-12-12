@@ -1,7 +1,7 @@
 // Importación de useMemo de React para clonar el modelo una vez por repisa
 import { useMemo } from 'react'
-// useGLTF de drei para cargar repisalarga.glb
-import { useGLTF } from '@react-three/drei'
+// useModel (useGLTF de drei con texturas KTX2) para cargar repisalarga.glb
+import useModel from '@/hooks/useModel'
 // Manifiesto de modelos 3D
 import { modelsManifest } from '@/data/modelsManifest'
 // Activa sombras en todas las mallas de un modelo clonado
@@ -23,7 +23,7 @@ export const WALL_SHELF_DEPTH_PER_LENGTH = 0.2283
  * `rotationY` orienta la cara de las escuadras (+Z del modelo) hacia la pared.
  */
 function WallShelf({ position, rotationY = 0, length }: { position: Vector3Tuple; rotationY?: number; length: number }) {
-  const { scene } = useGLTF(modelsManifest.shelf.url)
+  const { scene } = useModel(modelsManifest.shelf.url)
   const shelf = useMemo(() => {
     const clone = enableShadows(scene.clone())
     return clone

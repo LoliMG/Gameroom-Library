@@ -1,7 +1,7 @@
 // Importación de useMemo de React para memorizar la escena clonada
 import { useMemo } from 'react'
-// Hook useGLTF de drei para carga de modelos GLB
-import { useGLTF } from '@react-three/drei'
+// useModel (useGLTF de drei con texturas KTX2) para carga de modelos GLB
+import useModel from '@/hooks/useModel'
 // Importación del manifiesto centralizado de modelos 3D
 import { modelsManifest } from '@/data/modelsManifest'
 // Importación del nivel del suelo de la estancia
@@ -59,7 +59,7 @@ function enableReceiveShadow<T extends Object3D>(scene: T): T {
  */
 function Rug({ position = [0, FLOOR_Y, 0], rotationY = 0 }: { position?: Vector3Tuple; rotationY?: number }) {
   // Carga del modelo GLB desde el manifiesto
-  const { scene } = useGLTF(modelsManifest.rug.url)
+  const { scene } = useModel(modelsManifest.rug.url)
 
   // Clonación y configuración de sombras
   const clonedScene = useMemo(() => enableReceiveShadow(scene.clone()), [scene])

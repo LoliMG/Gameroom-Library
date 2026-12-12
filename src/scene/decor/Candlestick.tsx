@@ -1,7 +1,7 @@
 // Importación de useMemo de React para clonar el modelo una vez
 import { useMemo } from 'react'
-// useGLTF de drei para cargar candle.glb
-import { useGLTF } from '@react-three/drei'
+// useModel (useGLTF de drei con texturas KTX2) para cargar candle.glb
+import useModel from '@/hooks/useModel'
 // Manifiesto de modelos 3D
 import { modelsManifest } from '@/data/modelsManifest'
 // Activa sombras en todas las mallas de un modelo clonado
@@ -24,7 +24,7 @@ const MODEL_FLAME_NODE = 'Flame_4'
  * (el plan limita a 4 las luces de vela, así que no todas lo llevan).
  */
 function Candlestick({ position, rotationY = 0, withLight = true, lit = true }: { position: Vector3Tuple; rotationY?: number; withLight?: boolean; lit?: boolean }) {
-  const { scene } = useGLTF(modelsManifest.candle.url)
+  const { scene } = useModel(modelsManifest.candle.url)
   const candle = useMemo(() => {
     const clone = enableShadows(scene.clone())
     const modelFlame = clone.getObjectByName(MODEL_FLAME_NODE)

@@ -1,7 +1,7 @@
 // Importación de useMemo de React para crear las texturas una sola vez
 import { useMemo } from 'react'
-// useGLTF de drei: la madera sale de la textura de un modelo ya cargado
-import { useGLTF } from '@react-three/drei'
+// useModel (useGLTF de drei con texturas KTX2): la madera sale de la textura de un modelo ya cargado
+import useModel from '@/hooks/useModel'
 // CanvasTexture para las texturas recortadas
 import { CanvasTexture, SRGBColorSpace } from 'three'
 // Tipo de three.js: material con textura de color (map)
@@ -69,6 +69,7 @@ function drawCrop(image: TextureImage, source: WoodCrop, rotate: boolean): Canva
   return texture
 }
 
+// Se dibuja en un lienzo: estos dos modelos (repisalarga.glb y old_storage_cabinet.glb) no llevan texturas KTX2
 // Recorta la tabla del atlas en dos texturas: veta vertical (piezas de pie) y veta a lo largo (piezas tumbadas)
 function createWoodTextures(image: TextureImage, source: WoodCrop): WoodTextures {
   const vertical = source.grain === 'vertical'
@@ -85,7 +86,7 @@ function createWoodTextures(image: TextureImage, source: WoodCrop): WoodTextures
  */
 export default function useShelfWood(source: WoodSource = 'shelf'): WoodTextures {
   const config = WOOD_SOURCES[source]
-  const { materials } = useGLTF(modelsManifest[config.model].url)
+  const { materials } = useModel(modelsManifest[config.model].url)
   return useMemo(() => {
     // Los dos modelos traen un único material con toda la textura (atlas)
     const image = (Object.values(materials)[0] as MeshStandardMaterial).map!.image as TextureImage

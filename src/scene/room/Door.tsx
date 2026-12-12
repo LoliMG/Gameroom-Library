@@ -1,7 +1,7 @@
 // Importación de useMemo de React
 import { useMemo } from 'react'
-// Hook useGLTF de drei para carga del modelo GLB
-import { useGLTF } from '@react-three/drei'
+// useModel (useGLTF de drei con texturas KTX2) para carga del modelo GLB
+import useModel from '@/hooks/useModel'
 // Importación del manifiesto centralizado de modelos 3D
 import { modelsManifest } from '@/data/modelsManifest'
 import type { Mesh, Object3D } from 'three'
@@ -41,7 +41,7 @@ function Door({
   scale = DEFAULT_SCALE,
 }: { position?: Vector3Tuple; rotation?: Vector3Tuple; scale?: number }) {
   // Carga del modelo GLB desde el manifiesto
-  const { scene } = useGLTF(modelsManifest.door.url)
+  const { scene } = useModel(modelsManifest.door.url)
 
   // Clonación y configuración de la escena (aislando la puerta cerrada y activando sombras)
   const clonedScene = useMemo(() => setupDoorScene(scene.clone()), [scene])

@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 // El libro de la mesa espera a su portada y, si falla al dibujarse, solo desaparece ese libro
 import CoverBoundary from '@/scene/shared/CoverBoundary'
 // useGLTF de @react-three/drei para cargar los modelos
-import { useGLTF } from '@react-three/drei'
+import useModel from '@/hooks/useModel'
 // Importación del manifiesto centralizado de modelos 3D
 import { modelsManifest } from '@/data/modelsManifest'
 // Activa sombras en todas las mallas de un modelo clonado
@@ -128,19 +128,19 @@ function SofaCorner({ currentBook, currentProgress, onOpenCurrent }: SofaCornerP
   const [candlesLit, setCandlesLit] = useState(true)
   const toggleCandles = () => setCandlesLit((lit) => !lit)
   // 1. Carga del sofá desde modelsManifest
-  const sofaGLTF = useGLTF(modelsManifest.sofa.url)
+  const sofaGLTF = useModel(modelsManifest.sofa.url)
   const sofaScene = useMemo(() => enableShadows(applyAlphaCutout(sofaGLTF.scene.clone())), [sofaGLTF.scene])
 
   // 2. Carga de la mesa de café de marquetería
-  const tableGLTF = useGLTF(modelsManifest.coffeeTable.url)
+  const tableGLTF = useModel(modelsManifest.coffeeTable.url)
   const tableScene = useMemo(() => enableShadows(tableGLTF.scene.clone()), [tableGLTF.scene])
 
   // 3. Carga del libro abierto para la mesa
-  const bookTableGLTF = useGLTF(modelsManifest.bookTable.url)
+  const bookTableGLTF = useModel(modelsManifest.bookTable.url)
   const bookTableScene = useMemo(() => enableShadows(bookTableGLTF.scene.clone()), [bookTableGLTF.scene])
 
   // 5. Carga del modelo 3D de taza y plato de café (coffee.glb)
-  const coffeeGLTF = useGLTF(modelsManifest.coffee.url)
+  const coffeeGLTF = useModel(modelsManifest.coffee.url)
   const coffeeScene = useMemo(() => enableShadows(coffeeGLTF.scene.clone()), [coffeeGLTF.scene])
 
   return (

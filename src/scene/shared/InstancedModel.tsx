@@ -1,7 +1,7 @@
 // useLayoutEffect coloca las copias antes del primer dibujado; useMemo prepara las piezas del modelo una vez
 import { useLayoutEffect, useMemo, useRef } from 'react'
-// useGLTF de drei para cargar el modelo
-import { useGLTF } from '@react-three/drei'
+// useModel (useGLTF de drei con texturas KTX2) para cargar el modelo
+import useModel from '@/hooks/useModel'
 // Matrices para componer el sitio de cada copia con la posición de cada pieza dentro del modelo
 import { Euler, Matrix4, Quaternion, Vector3 } from 'three'
 import type { BufferGeometry, InstancedMesh, Material, Mesh } from 'three'
@@ -62,7 +62,7 @@ function InstancedPart({ part, items }: { part: Part; items: ModelItem[] }) {
  * @param depthPrepass - Pasada previa de profundidad para las hojas (árboles; ver depthPrepass.ts)
  */
 function InstancedModel({ model, node, items, depthPrepass = false }: { model: ModelName; node?: string; items: ModelItem[]; depthPrepass?: boolean }) {
-  const { scene } = useGLTF(modelsManifest[model].url)
+  const { scene } = useModel(modelsManifest[model].url)
   const parts = useMemo(() => {
     // Modelo centrado, con la base en Y = 0 y escalado a 1 m de alto: cada copia lo escala a su altura
     const { wrapper, scale } = prepareModel(scene, node, 1, { depthPrepass })

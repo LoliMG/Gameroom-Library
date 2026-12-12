@@ -3,7 +3,8 @@
 // chimenea y se duerme hecho una bola, y al acabar se despereza. Las posturas se hacen girando sus huesos (el modelo
 // solo trae la animación de andar)
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
-import { useAnimations, useGLTF } from '@react-three/drei'
+import { useAnimations } from '@react-three/drei'
+import useModel from '@/hooks/useModel'
 import { useFrame } from '@react-three/fiber'
 import { CatmullRomCurve3, MathUtils, Quaternion, Vector3 } from 'three'
 import type { AnimationAction, Camera, Group, Object3D, Vector3Tuple } from 'three'
@@ -150,7 +151,7 @@ function applyPose(wrapper: Object3D, rests: Map<string, Rest>, pose: Pose, amou
  * @param focus - Modo concentración: al llegar al primer punto se duerme, y al acabar se despereza
  */
 function Cat({ path, sound, focus }: { path: Vector3Tuple[]; sound: boolean; focus: boolean }) {
-  const { scene, animations } = useGLTF(modelsManifest.toonCat.url, true, true)
+  const { scene, animations } = useModel(modelsManifest.toonCat.url)
   // prepareModel clona respetando el esqueleto, así la animación mueve esta copia
   const { wrapper, scale } = useMemo(() => prepareModel(scene, undefined, CAT_HEIGHT), [scene])
   const { actions } = useAnimations(animations, wrapper)

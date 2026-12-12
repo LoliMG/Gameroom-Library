@@ -1,7 +1,8 @@
 // Gramófono de la repisa (old_gramophone.glb): al pulsarlo pone música lofi (las pistas de src/assets/audio/lofi/, una
 // al azar y al acabar otra) y gira el disco y la manivela con la animación del modelo; al volver a pulsarlo, se para
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useAnimations, useGLTF } from '@react-three/drei'
+import { useAnimations } from '@react-three/drei'
+import useModel from '@/hooks/useModel'
 import type { Vector3Tuple } from 'three'
 import { modelsManifest } from '@/data/modelsManifest'
 import { prepareModel } from '@/utils/prepareModel'
@@ -24,7 +25,7 @@ const pickTrack = (previous?: string) => {
  * @param sound - Con los sonidos silenciados (Ajustes) la música se para
  */
 function Gramophone({ position, height, sound }: { position: Vector3Tuple; height: number; sound: boolean }) {
-  const { scene, animations } = useGLTF(modelsManifest.gramophone.url, true, true)
+  const { scene, animations } = useModel(modelsManifest.gramophone.url)
   const { wrapper, scale } = useMemo(() => prepareModel(scene, undefined, height), [scene, height])
   const { actions } = useAnimations(animations, wrapper)
   const [playing, setPlaying] = useState(false)

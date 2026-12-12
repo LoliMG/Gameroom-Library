@@ -1,7 +1,7 @@
 // Chimenea de mármol (fireplace.glb): el fuego (las llamas del modelo, el brillo de las brasas y una luz cálida que
 // titila) solo se enciende cuando hace frío en la ciudad de los ajustes
 import { useLayoutEffect, useMemo, useRef } from 'react'
-import { useGLTF } from '@react-three/drei'
+import useModel from '@/hooks/useModel'
 import { useFrame } from '@react-three/fiber'
 import type { Mesh, MeshStandardMaterial, PointLight, Vector3Tuple } from 'three'
 import { modelsManifest } from '@/data/modelsManifest'
@@ -37,7 +37,7 @@ interface FireplaceProps {
 }
 
 function Fireplace({ position, lit }: FireplaceProps) {
-  const { scene } = useGLTF(modelsManifest.fireplace.url, true, true, withSpecularGlossiness)
+  const { scene } = useModel(modelsManifest.fireplace.url, withSpecularGlossiness)
   // Las llamas se dejan con transparencia de verdad (con recorte salen con el borde duro)
   const { wrapper, scale } = useMemo(() => prepareModel(scene, undefined, FIREPLACE_HEIGHT, { alphaCutout: false }), [scene])
   const lightRef = useRef<PointLight>(null)
