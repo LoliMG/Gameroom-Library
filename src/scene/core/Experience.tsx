@@ -47,6 +47,7 @@ import type { OccluderBox } from '@/scene/books/BookConsole'
 import SelectionBox, { MIN_BOX_SIZE } from '@/scene/books/SelectionBox'
 // Contador de rendimiento (solo con ?stats en la dirección)
 import RenderStats from '@/scene/core/RenderStats'
+import ShadowUpdates from '@/scene/core/ShadowUpdates'
 // Modelo del manifiesto colocado y escalado (la katana de encima de las estanterías)
 import { Lantern, ModelProp } from '@/scene/garden/GardenProps'
 // Importación de la función pura de colocación en pared desde utils
@@ -351,6 +352,7 @@ function DayCycle({ settings, windowOpen }: { settings: AppSettings; windowOpen:
 
       {/* Iluminación de la escena: luz ambiental y luz del ventanal */}
       <Lights palette={palette} />
+      <ShadowUpdates />
 
       {/* Cielo con el sol donde está, colinas, prado y estrellas de noche */}
       <SunsetSky ambience={ambience} />
