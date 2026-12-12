@@ -7,7 +7,8 @@ import { CanvasTexture, ImageLoader, Loader, LoadingManager, SRGBColorSpace, Tex
 import { createRetryQueue } from '@/utils/retryQueue'
 
 const enqueue = createRetryQueue(8, [1000, 3000])
-// Con su propio gestor: la pantalla de carga cuenta cada portada una vez (en CoverLoader), no cada intento
+// Con su propio gestor y sin avisar al de three.js: la pantalla de carga no espera a las portadas (cada libro aparece
+// cuando llega la suya, con su propio Suspense en CoverBoundary)
 const imageLoader = new ImageLoader(new LoadingManager())
 // Separa la dirección de la portada y su ancho máximo en la clave de la caché de useLoader (url#ancho)
 const SIZE_SEPARATOR = '#'
@@ -38,7 +39,6 @@ class CoverLoader extends Loader<Texture> {
     const cut = key.lastIndexOf(SIZE_SEPARATOR)
     const url = key.slice(0, cut)
     const maxWidth = Number(key.slice(cut + 1))
-    this.manager.itemStart(key)
     enqueue(() => imageLoader.loadAsync(url))
       .then((image) => new Texture(shrink(image, maxWidth)))
       .catch(() => {
@@ -52,7 +52,6 @@ class CoverLoader extends Loader<Texture> {
         texture.colorSpace = SRGBColorSpace
         texture.needsUpdate = true
         onLoad(texture)
-        this.manager.itemEnd(key)
       })
   }
 }

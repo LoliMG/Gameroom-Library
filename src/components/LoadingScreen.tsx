@@ -1,12 +1,13 @@
 // Pantalla de carga encima de la sala hasta que están montados la sala y el jardín (SceneReady) y han llegado los
-// archivos que piden después (portadas, figuras): así no se ve la sala a medio montar
+// archivos que piden después (figuras): así no se ve la sala a medio montar. Las portadas no se esperan: cada libro
+// aparece cuando llega la suya
 import { useEffect, useState } from 'react'
 // useProgress de drei: cuántos archivos han pedido los cargadores de three.js y cuántos han llegado
 import { useProgress } from '@react-three/drei'
 import { useSceneReady } from '@/utils/sceneReady'
 
 // Tiempo sin cargar nada, con la sala y el jardín ya montados, para quitar la pantalla: lo que se monta entonces
-// (portadas de los libros, figuras de las repisas) empieza a pedir sus archivos un momento después
+// (figuras de las repisas) empieza a pedir sus archivos un momento después
 const SETTLE_MS = 400
 
 function LoadingScreen() {
