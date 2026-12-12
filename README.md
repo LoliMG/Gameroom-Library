@@ -76,18 +76,7 @@ Pin sticky notes, stickers and favorite quotes to a 3D cork board. Start a readi
 | **Backend** | Supabase (Postgres, Auth, Storage) with SQL migrations and RLS policies |
 | **Offline files** | EPUB/PDF storage in IndexedDB, rendered with epub.js and PDF.js |
 | **Type safety** | TypeScript across the app, with shared types in `types.ts` |
-| **Checks** | Automated scripts for shelf layout, daylight, diary, RLS rules and backups (`npm run check`) |
-
----
-
-## 🚀 Run it locally
-
-```bash
-npm install
-npm run dev
-```
-
-You'll need your own Supabase project: run the SQL files in [`supabase/migrations`](supabase/migrations) and create a `.env` file with `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
+| **Checks** | Automated scripts that check shelf layout, daylight, diary, RLS rules and backups |
 
 ---
 
@@ -140,6 +129,14 @@ docs/                   # Detailed project documentation
 - **Credits & licenses** for the 3D models and textures: [docs/CREDITS.md](docs/CREDITS.md)
 
 Book covers and titles belong to their respective authors and publishers; they are shown for illustrative purposes as part of a personal library.
+
+---
+
+## 📄 License
+
+© 2026 Loli Mariscal. All rights reserved.
+
+The code in this repository is shown for portfolio purposes only. It may not be used, copied, modified, distributed or deployed, in whole or in part, without my written permission.
 
 ---
 
