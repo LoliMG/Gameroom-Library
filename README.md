@@ -116,7 +116,7 @@ src/
     └── weatherApi.ts   # Live city weather (Open-Meteo)
 supabase/
 └── migrations/         # SQL migrations (tables, RLS and Storage)
-server/                 # Local API for npm run dev (book search and import)
+server/                 # Local API (book search and import)
 scripts/                # Automated checks and Supabase import
 docs/                   # Detailed project documentation
 ```
