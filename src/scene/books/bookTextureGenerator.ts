@@ -6,6 +6,10 @@ export type SpineSource = Pick<Book, 'title' | 'author' | 'publisher' | 'spineTi
 /** Lo que necesita la contraportada: además, la sinopsis y el ISBN */
 export type BackCoverSource = Pick<Book, 'title' | 'author' | 'publisher' | 'synopsis' | 'isbn'> & BookPalette
 
+// Letra de los lomos: de palo seco (sin remates ni trazos finos), que se lee en la balda aunque el lomo se vea pequeño.
+// Las del sistema: Segoe UI en Windows, Helvetica en Mac y Arial si no hay ninguna
+const SPINE_FONT = '"Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif'
+
 /**
  * Genera la textura del lomo del libro (Spine) con Canvas 2D. scale: tamaño del lienzo respecto a 256 × 1024 (la
  * estantería usa la mitad; la vista en grande, el tamaño completo)
@@ -80,7 +84,7 @@ export function generateSpineTexture(book: SpineSource, scale = 1): CanvasTextur
 
   // 4. Nombre del autor (parte superior del lomo)
   ctx.fillStyle = authorColor
-  ctx.font = '600 23px "Times New Roman", Georgia, serif'
+  ctx.font = `600 23px ${SPINE_FONT}`
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
   ctx.fillText(book.author.toUpperCase(), W / 2, 88)
@@ -105,10 +109,10 @@ export function generateSpineTexture(book: SpineSource, scale = 1): CanvasTextur
   // Cálculo dinámico para hacer el título lo más grande posible dentro del lomo
   const maxTitleLength = 690
   let fontSize = 66
-  ctx.font = `900 ${fontSize}px "Times New Roman", Georgia, serif`
+  ctx.font = `700 ${fontSize}px ${SPINE_FONT}`
   while (ctx.measureText(cleanTitle).width > maxTitleLength && fontSize > 40) {
     fontSize -= 2
-    ctx.font = `900 ${fontSize}px "Times New Roman", Georgia, serif`
+    ctx.font = `700 ${fontSize}px ${SPINE_FONT}`
   }
 
   ctx.textAlign = 'center'
@@ -135,7 +139,7 @@ export function generateSpineTexture(book: SpineSource, scale = 1): CanvasTextur
   ctx.strokeRect(35, H - 110, W - 70, 48)
 
   ctx.fillStyle = publisherColor
-  ctx.font = 'bold 22px "Times New Roman", Georgia, sans-serif'
+  ctx.font = `bold 22px ${SPINE_FONT}`
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
   ctx.fillText((book.publisher || '').toUpperCase(), W / 2, H - 86)
