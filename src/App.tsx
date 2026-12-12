@@ -26,6 +26,7 @@ import { loadBooks, useBooks } from '@/data/books'
 import type { Session } from '@supabase/supabase-js'
 import AuthScreen from '@/components/AuthScreen'
 import LoadingScreen from '@/components/LoadingScreen'
+import AutoGraphics from '@/scene/core/AutoGraphics'
 // Botón y panel de administración (solo se dibuja para la cuenta admin)
 import AdminDashboard from '@/components/AdminDashboard'
 import { supabase } from '@/utils/supabase'
@@ -251,6 +252,7 @@ function Bookroom({ library }: { library: LibraryState }) {
           board={board}
           onOpenBoard={() => setBoardOpen(true)}
         />
+        <AutoGraphics />
       </Canvas>
       <LoadingScreen />
 

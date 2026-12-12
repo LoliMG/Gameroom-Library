@@ -1,11 +1,14 @@
-// Nivel de gráficos de la sala (alto o bajo), para ordenadores a los que la sala les va lenta. Se guarda en este
-// navegador y no en la cuenta: depende del ordenador, no de la persona
+// Nivel de gráficos de la sala. Automático (por defecto): la sala mide sus fotogramas por segundo y baja o sube sola
+// entre alto y bajo (AutoGraphics). Alto o bajo: fijo. Se guarda en este navegador y no en la cuenta: depende del
+// ordenador, no de la persona
 import { useSyncExternalStore } from 'react'
 
 export type GraphicsLevel = 'high' | 'low'
+export type GraphicsSetting = 'auto' | GraphicsLevel
 
-/** Niveles en el orden en que se muestran en Ajustes, con su nombre */
-export const GRAPHICS_LEVELS: { value: GraphicsLevel; label: string }[] = [
+/** Opciones en el orden en que se muestran en Ajustes, con su nombre */
+export const GRAPHICS_SETTINGS: { value: GraphicsSetting; label: string }[] = [
+  { value: 'auto', label: 'Automático' },
   { value: 'high', label: 'Alto' },
   { value: 'low', label: 'Bajo' },
 ]
@@ -21,29 +24,46 @@ export const GRAPHICS: Record<GraphicsLevel, { dpr: number | [number, number]; m
   low: { dpr: 1, multisampling: 0, bloom: false, shadows: false },
 }
 
-const STORAGE_KEY = 'graphics'
+const SETTING_KEY = 'graphics'
+// Lo último que decidió el modo automático: la siguiente visita empieza ahí (un ordenador lento no empieza en alto)
+const AUTO_LEVEL_KEY = 'graphics-auto'
 const listeners = new Set<() => void>()
 
-// localStorage puede fallar (ventana privada, datos bloqueados): entonces se queda en alto y no se recuerda
-function readLevel(): GraphicsLevel {
+// localStorage puede fallar (ventana privada, datos bloqueados): entonces vale lo de por defecto y no se recuerda
+function read<T extends string>(key: string, allowed: readonly T[], fallback: T): T {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY)
-    return GRAPHICS_LEVELS.some((level) => level.value === saved) ? (saved as GraphicsLevel) : 'high'
+    const saved = localStorage.getItem(key)
+    return allowed.includes(saved as T) ? (saved as T) : fallback
   } catch {
-    return 'high'
+    return fallback
   }
 }
-let level = readLevel()
-
-/** Cambia el nivel (y lo recuerda en este navegador) */
-export function setGraphicsLevel(next: GraphicsLevel) {
-  level = next
+function save(key: string, value: string) {
   try {
-    localStorage.setItem(STORAGE_KEY, next)
+    localStorage.setItem(key, value)
   } catch {
     // Sin almacenamiento: vale para esta visita
   }
-  listeners.forEach((listener) => listener())
+}
+
+let setting = read<GraphicsSetting>(SETTING_KEY, ['auto', 'high', 'low'], 'auto')
+let autoLevel = read<GraphicsLevel>(AUTO_LEVEL_KEY, ['high', 'low'], 'high')
+const notify = () => listeners.forEach((listener) => listener())
+
+/** Cambia la opción de Ajustes (y la recuerda en este navegador) */
+export function setGraphicsSetting(next: GraphicsSetting) {
+  setting = next
+  save(SETTING_KEY, next)
+  notify()
+}
+
+/** Nivel elegido por el modo automático (solo cuenta con la opción Automático). Devuelve si ha cambiado */
+export function setAutoGraphicsLevel(next: GraphicsLevel): boolean {
+  if (next === autoLevel) return false
+  autoLevel = next
+  save(AUTO_LEVEL_KEY, next)
+  notify()
+  return true
 }
 
 const subscribe = (listener: () => void) => {
@@ -51,5 +71,7 @@ const subscribe = (listener: () => void) => {
   return () => listeners.delete(listener)
 }
 
-/** Nivel de gráficos actual (se vuelve a pintar quien lo use cuando cambia) */
-export const useGraphicsLevel = () => useSyncExternalStore(subscribe, () => level)
+/** Opción elegida en Ajustes */
+export const useGraphicsSetting = () => useSyncExternalStore(subscribe, () => setting)
+/** Nivel con que se pinta la sala ahora (el automático o el fijo); se vuelve a pintar quien lo use cuando cambia */
+export const useGraphicsLevel = () => useSyncExternalStore(subscribe, () => (setting === 'auto' ? autoLevel : setting))

@@ -8,7 +8,7 @@ import { MAX_SOUND_VOLUME } from '@/types'
 import { invoke, supabase } from '@/utils/supabase'
 import { deleteEbook, listEbooks } from '@/utils/ebookStore'
 import { exportLibrary, importLibrary } from '@/utils/backup'
-import { GRAPHICS_LEVELS, setGraphicsLevel, useGraphicsLevel } from '@/utils/graphics'
+import { GRAPHICS_SETTINGS, setGraphicsSetting, useGraphicsSetting } from '@/utils/graphics'
 
 // Controles de la sala (antes, la ayuda del botón "?")
 const CONTROLS: [string, string][] = [
@@ -172,7 +172,7 @@ function SettingsPanel({ settings, onSetSettings }: SettingsPanelProps) {
   const [query, setQuery] = useState('')
   const [places, setPlaces] = useState<Place[] | null>(null) // null = aún no se ha buscado
   const [status, setStatus] = useState<string | null>(null) // null | 'searching' | mensaje de error
-  const graphics = useGraphicsLevel()
+  const graphics = useGraphicsSetting()
 
   async function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -283,16 +283,16 @@ function SettingsPanel({ settings, onSetSettings }: SettingsPanelProps) {
             Gráficos
           </h3>
           <div className="dashboard-segmented settings-graphics" role="group" aria-labelledby="settings-graphics">
-            {GRAPHICS_LEVELS.map(({ value, label }) => (
-              <button key={value} type="button" className="dashboard-filter" aria-pressed={graphics === value} onClick={() => setGraphicsLevel(value)}>
+            {GRAPHICS_SETTINGS.map(({ value, label }) => (
+              <button key={value} type="button" className="dashboard-filter" aria-pressed={graphics === value} onClick={() => setGraphicsSetting(value)}>
                 {label}
               </button>
             ))}
           </div>
         </header>
         <p className="add-book-message">
-          Si la sala te va lenta, ponlo en bajo: quita el brillo de las llamas y las sombras, y suaviza menos los bordes.
-          Se guarda solo en este navegador.
+          En automático, la sala baja sola los gráficos si va lenta en este ordenador. El nivel bajo quita el brillo de las
+          llamas y las sombras, y suaviza menos los bordes. Se guarda solo en este navegador.
         </p>
       </section>
 
