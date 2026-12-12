@@ -15,12 +15,13 @@ function textureMegabytes(materials: Set<Material>): number {
   const seen = new Set<Texture['source']>()
   let bytes = 0
   for (const material of materials) {
-    for (const value of Object.values(material)) {
+    // El taco de imágenes de los libros (batchedBooks) va en userData: no es un mapa normal del material
+    for (const value of [...Object.values(material), ...Object.values(material.userData)]) {
       const texture = value as Texture | null
       if (!texture?.isTexture || seen.has(texture.source)) continue
       seen.add(texture.source)
-      const { width = 0, height = 0 } = (texture.image ?? {}) as { width?: number; height?: number }
-      bytes += width * height * 4 * (texture.generateMipmaps ? MIPMAP_FACTOR : 1)
+      const { width = 0, height = 0, depth = 1 } = (texture.image ?? {}) as { width?: number; height?: number; depth?: number }
+      bytes += width * height * depth * 4 * (texture.generateMipmaps ? MIPMAP_FACTOR : 1)
     }
   }
   return bytes / 1e6

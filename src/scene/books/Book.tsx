@@ -1,20 +1,16 @@
-import { useEffect, useMemo } from 'react'
-import { useThree } from '@react-three/fiber'
+import { useEffect, useMemo, useRef } from 'react'
 // Tipo de los eventos de puntero de React Three Fiber (llevan además el punto 3D tocado, el objeto, etc.)
 import type { ThreeEvent } from '@react-three/fiber'
 import type { Book as BookData } from '@/types'
 // Sparkles de drei para el humillo del libro localizado
 import { Sparkles } from '@react-three/drei'
 import useCover from '@/hooks/useCover'
-// Espacio de color de la portada, caja del libro y su material
-import { BoxGeometry, BufferAttribute, CanvasTexture, MeshStandardMaterial, SRGBColorSpace } from 'three'
-// Importación de los generadores de texturas de lomo, contraportada y cantos de hojas
-import {
-  generateSpineTexture,
-  generateBackCoverTexture,
-  generatePagesTexture,
-  paletteFromCover,
-} from '@/scene/books/bookTextureGenerator'
+// Caja del libro (para los clics) y material de la cinta
+import { BoxGeometry, MeshStandardMaterial } from 'three'
+import type { Mesh } from 'three'
+import { BOOK_LAYER, drawBookLayer, removeBook, setBookGlow, updateBook } from '@/scene/books/batchedBooks'
+// Generadores de las imágenes del lomo y la contraportada
+import { generateSpineTexture, generateBackCoverTexture, paletteFromCover } from '@/scene/books/bookTextureGenerator'
 
 // Libro seleccionado (selección múltiple): portada, contraportada y lomo brillan en dorado (se nota igual en libros
 // claros y oscuros; un tinte translúcido por encima apenas se veía en los claros) y, desde Bookshelf, sale un poco de la balda
@@ -41,77 +37,6 @@ const RIBBON_WIDTH = 0.007
 const RIBBON_THICKNESS = 0.0012
 const RIBBON_TOP_LENGTH = 0.02 // Lo que se ve sobre el canto de arriba, desde el lomo hacia dentro
 const ribbonMaterial = new MeshStandardMaterial({ color: '#9e1b2c', roughness: 0.55 })
-
-// Cantos de las hojas (arriba, abajo y detrás): la misma textura y el mismo material para todos los libros
-let pagesMaterial: MeshStandardMaterial | null = null
-const getPagesMaterial = () => (pagesMaterial ??= new MeshStandardMaterial({ map: generatePagesTexture() }))
-
-// Caras de BoxGeometry, en su orden: +X portada, -X contraportada, +Y canto de arriba, -Y canto de abajo, +Z lomo,
-// -Z canto de detrás. Se reordenan para que portada, contraportada y lomo vayan seguidos (una sola imagen, la textura
-// conjunta) y los tres cantos detrás: así cada libro son 2 pasadas a la tarjeta gráfica en vez de 6
-const FACE_ORDER = [0, 1, 4, 2, 3, 5]
-const INDICES_PER_FACE = 6 // Dos triángulos por cara
-const VERTICES_PER_FACE = 4
-const [COVER_FACE, BACK_FACE, SPINE_FACE] = [0, 1, 4]
-
-// Textura conjunta de cada libro: lomo a la izquierda y, a su derecha, portada encima de la contraportada. Con un margen
-// relleno con el borde de cada imagen, para que de lejos (texturas reducidas) no se mezclen los colores de al lado
-const ATLAS_PADDING = 4
-type AtlasImage = HTMLImageElement | HTMLCanvasElement
-interface Rect {
-  x: number
-  y: number
-  w: number
-  h: number
-}
-interface BookAtlas {
-  canvas: HTMLCanvasElement
-  cover: Rect
-  back: Rect
-  spine: Rect
-}
-
-function bookAtlas(cover: AtlasImage, back: AtlasImage, spine: AtlasImage): BookAtlas {
-  const gap = 2 * ATLAS_PADDING
-  const rects = {
-    spine: { x: 0, y: 0, w: spine.width, h: spine.height },
-    cover: { x: spine.width + gap, y: 0, w: cover.width, h: cover.height },
-    back: { x: spine.width + gap, y: cover.height + gap, w: back.width, h: back.height },
-  }
-  const canvas = document.createElement('canvas')
-  canvas.width = rects.cover.x + Math.max(cover.width, back.width)
-  canvas.height = Math.max(spine.height, rects.back.y + back.height)
-  const ctx = canvas.getContext('2d')
-  if (ctx) {
-    for (const [image, { x, y, w, h }] of [[spine, rects.spine], [cover, rects.cover], [back, rects.back]] as const) {
-      // Primero estirada un poco (el margen) y encima en su sitio exacto
-      ctx.drawImage(image, x - ATLAS_PADDING, y - ATLAS_PADDING, w + gap, h + gap)
-      ctx.drawImage(image, x, y, w, h)
-    }
-  }
-  return { canvas, ...rects }
-}
-
-function bookGeometry(width: number, height: number, depth: number, atlas: BookAtlas) {
-  const geometry = new BoxGeometry(width, height, depth)
-  // Cada cara de la textura conjunta lee su rectángulo (la imagen se sube con flipY: v = 1 es la fila de arriba)
-  const uv = geometry.attributes.uv
-  const { width: W, height: H } = atlas.canvas
-  for (const [face, rect] of [[COVER_FACE, atlas.cover], [BACK_FACE, atlas.back], [SPINE_FACE, atlas.spine]] as const) {
-    for (let i = face * VERTICES_PER_FACE; i < (face + 1) * VERTICES_PER_FACE; i++) {
-      uv.setXY(i, (rect.x + uv.getX(i) * rect.w) / W, 1 - (rect.y + (1 - uv.getY(i)) * rect.h) / H)
-    }
-  }
-  // BoxGeometry siempre tiene índice. slice() da una copia del mismo tipo (Uint16Array…) que se rellena reordenada
-  const source = geometry.index!.array
-  const reordered = source.slice()
-  FACE_ORDER.forEach((face, i) => reordered.set(source.subarray(face * INDICES_PER_FACE, (face + 1) * INDICES_PER_FACE), i * INDICES_PER_FACE))
-  geometry.setIndex(new BufferAttribute(reordered, 1))
-  geometry.clearGroups()
-  geometry.addGroup(0, 3 * INDICES_PER_FACE, 0) // Portada, contraportada y lomo
-  geometry.addGroup(3 * INDICES_PER_FACE, 3 * INDICES_PER_FACE, 1) // Los tres cantos
-  return geometry
-}
 
 interface BookProps {
   /** Centro del libro en la balda [x, y, z] */
@@ -150,36 +75,35 @@ function Book({ position, rotationY = 0, width, height, depth, onSelect, onGrab,
   // Generación procedimental en Canvas 2D de la contraportada (con sinopsis y código de barras)
   const backTexture = useMemo(() => generateBackCoverTexture(styledBook), [styledBook])
 
-  // Portada, contraportada y lomo en una sola textura (el lomo y la contraportada solo se dibujan en lienzos: no se
-  // suben a la gráfica por separado)
-  const gl = useThree((state) => state.gl)
-  const atlas = useMemo(() => {
-    const cover = coverTexture.image as AtlasImage
-    // Sin lienzo (navegador sin 2D) se usa la portada en su lugar: el libro se ve, aunque sin lomo pintado
-    return bookAtlas(cover, (backTexture?.image as AtlasImage | undefined) ?? cover, (spineTexture?.image as AtlasImage | undefined) ?? cover)
+  // Portada, contraportada y lomo en un lienzo: es la capa de este libro en el taco de imágenes de batchedBooks, que dibuja
+  // todos los libros de una vez. Esta malla no se dibuja (está en BOOK_LAYER): recibe los clics, la selección y el arrastre
+  const layerCanvas = useMemo(() => {
+    const cover = coverTexture.image as HTMLImageElement | HTMLCanvasElement
+    // Sin lienzo 2D (navegador muy raro) se usa la portada en su lugar: el libro se ve, aunque sin lomo pintado
+    const back = (backTexture?.image as HTMLCanvasElement | undefined) ?? cover
+    const spine = (spineTexture?.image as HTMLCanvasElement | undefined) ?? cover
+    return drawBookLayer(cover, back, spine)
   }, [coverTexture, backTexture, spineTexture])
-  const atlasTexture = useMemo(() => {
-    const texture = new CanvasTexture(atlas.canvas)
-    texture.colorSpace = SRGBColorSpace
-    return texture
-  }, [atlas])
-  // Se sube a la gráfica ya, no la primera vez que se ve (evita tirones al girar la cámara)
-  useEffect(() => {
-    gl.initTexture(atlasTexture)
-    return () => atlasTexture.dispose()
-  }, [gl, atlasTexture])
-
-  // Caja con las caras de la textura conjunta y los cantos agrupados (el material de los cantos es compartido y no se libera)
-  const geometry = useMemo(() => bookGeometry(width, height, depth, atlas), [width, height, depth, atlas])
-  const material = useMemo(() => new MeshStandardMaterial({ map: atlasTexture }), [atlasTexture])
-  const materials = useMemo(() => [material, getPagesMaterial()], [material])
+  const meshRef = useRef<Mesh>(null)
+  const geometry = useMemo(() => new BoxGeometry(width, height, depth), [width, height, depth])
   useEffect(() => () => geometry.dispose(), [geometry])
-  useEffect(() => () => material.dispose(), [material])
-  // Brillo de libro seleccionado en su material propio (el de los cantos es compartido y no se toca)
+  // Se quita del grupo al desmontarse (efecto aparte: si cambian las imágenes o las medidas, conserva su hueco y su brillo)
   useEffect(() => {
-    material.emissive.set(located ? LOCATED_GLOW : selected ? SELECTED_GLOW : '#000000')
-    material.setValues({ emissiveIntensity: located ? LOCATED_GLOW_INTENSITY : selected ? SELECTED_GLOW_INTENSITY : 1 })
-  }, [material, selected, located])
+    const mesh = meshRef.current
+    return () => {
+      if (mesh) removeBook(mesh)
+    }
+  }, [])
+  useEffect(() => {
+    if (meshRef.current) updateBook(meshRef.current, layerCanvas, width, height, depth)
+  }, [layerCanvas, width, height, depth])
+  // Brillo de seleccionado o localizado (va después: el libro ya está en el grupo)
+  useEffect(() => {
+    if (!meshRef.current) return
+    if (located) setBookGlow(meshRef.current, LOCATED_GLOW, LOCATED_GLOW_INTENSITY)
+    else if (selected) setBookGlow(meshRef.current, SELECTED_GLOW, SELECTED_GLOW_INTENSITY)
+    else setBookGlow(meshRef.current, '#000000', 0)
+  }, [selected, located])
 
   // Cinta de marcapáginas: solo en libros empezados y sin acabar
   const ribbonLength = progress !== undefined && progress > 0 && progress < 1 ? height * (RIBBON_MIN_LENGTH + progress * (RIBBON_MAX_LENGTH - RIBBON_MIN_LENGTH)) : 0
@@ -203,8 +127,9 @@ function Book({ position, rotationY = 0, width, height, depth, onSelect, onGrab,
     <mesh
       position={position}
       rotation={[0, rotationY, 0]}
+      ref={meshRef}
+      layers={BOOK_LAYER}
       geometry={geometry}
-      material={materials}
       // La selección con recuadro (SelectionBox) busca los libros de la escena por este id
       userData={{ bookId: book.id }}
       onClick={handleClick}
@@ -217,8 +142,6 @@ function Book({ position, rotationY = 0, width, height, depth, onSelect, onGrab,
         const local = event.object.worldToLocal(event.point.clone())
         onGrab(book, local.x * Math.cos(rotationY) + local.z * Math.sin(rotationY), event)
       }}
-      // receiveShadow: la superficie del libro recibe las sombras de las baldas y del resto de la sala
-      receiveShadow
     >
       {/* Cinta de marcapáginas: sobre el canto de arriba y colgando por el lomo (+Z) */}
       {ribbonLength > 0 && (
