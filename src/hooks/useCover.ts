@@ -1,8 +1,7 @@
 // Portada de un libro como textura (suspende hasta que está lista), reducida al ancho que se ve en la sala. Se piden
 // pocas a la vez y con reintentos; si una no llega, devuelve una portada lisa: un error obligaría a React a volver a
 // montar toda la escena 3D por cada una
-import { useEffect } from 'react'
-import { useLoader, useThree } from '@react-three/fiber'
+import { useLoader } from '@react-three/fiber'
 import { CanvasTexture, ImageLoader, Loader, LoadingManager, SRGBColorSpace, Texture } from 'three'
 import { createRetryQueue } from '@/utils/retryQueue'
 
@@ -61,9 +60,6 @@ class CoverLoader extends Loader<Texture> {
  * @param maxWidth - Ancho máximo en píxeles con que se guarda en la gráfica
  */
 export default function useCover(url: string, maxWidth: number): Texture {
-  const gl = useThree((state) => state.gl)
-  const texture = useLoader(CoverLoader, `${url}${SIZE_SEPARATOR}${maxWidth}`)
-  // Se sube a la gráfica ya, no la primera vez que se ve (evita tirones al girar la cámara)
-  useEffect(() => gl.initTexture(texture), [gl, texture])
-  return texture
+  // No se sube a la gráfica aquí: los libros de las baldas solo usan su imagen (la copian a su textura conjunta)
+  return useLoader(CoverLoader, `${url}${SIZE_SEPARATOR}${maxWidth}`)
 }

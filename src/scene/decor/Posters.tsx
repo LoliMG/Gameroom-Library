@@ -2,6 +2,8 @@
 // ficha del libro
 // Cada libro espera a su portada y, si falla al dibujarse, solo desaparece ese libro
 import CoverBoundary from '@/scene/shared/CoverBoundary'
+import { useEffect } from 'react'
+import { useThree } from '@react-three/fiber'
 import useCover from '@/hooks/useCover'
 import type { Vector3Tuple } from 'three'
 import type { Book } from '@/types'
@@ -20,6 +22,9 @@ const POSTER_COVER_MAX_WIDTH = 512
 
 function Poster({ book, position, onSelect }: { book: Book; position: Vector3Tuple; onSelect: (book: Book) => void }) {
   const cover = useCover(book.cover, POSTER_COVER_MAX_WIDTH)
+  // Se sube a la gráfica ya, no la primera vez que se ve (evita tirones al girar la cámara)
+  const gl = useThree((state) => state.gl)
+  useEffect(() => gl.initTexture(cover), [gl, cover])
   // La portada es la cara del libro de fondo × alto (en los libros, depth es el ancho de la portada)
   const width = POSTER_HEIGHT * (book.depth / book.height)
   return (

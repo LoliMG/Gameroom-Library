@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from 'react'
+import { useThree } from '@react-three/fiber'
 // Tipo de los eventos de puntero de React Three Fiber (llevan además el punto 3D tocado, el objeto, etc.)
 import type { ThreeEvent } from '@react-three/fiber'
 import type { Book as BookData } from '@/types'
@@ -6,7 +7,7 @@ import type { Book as BookData } from '@/types'
 import { Sparkles } from '@react-three/drei'
 import useCover from '@/hooks/useCover'
 // Espacio de color de la portada, caja del libro y su material
-import { BoxGeometry, BufferAttribute, MeshStandardMaterial } from 'three'
+import { BoxGeometry, BufferAttribute, CanvasTexture, MeshStandardMaterial, SRGBColorSpace } from 'three'
 // Importación de los generadores de texturas de lomo, contraportada y cantos de hojas
 import {
   generateSpineTexture,
@@ -46,23 +47,69 @@ let pagesMaterial: MeshStandardMaterial | null = null
 const getPagesMaterial = () => (pagesMaterial ??= new MeshStandardMaterial({ map: generatePagesTexture() }))
 
 // Caras de BoxGeometry, en su orden: +X portada, -X contraportada, +Y canto de arriba, -Y canto de abajo, +Z lomo,
-// -Z canto de detrás. Se reordenan para que los tres cantos vayan seguidos y se pinten de una vez: así cada libro son 4
-// pasadas a la tarjeta gráfica (portada, contraportada, lomo y cantos) en vez de 6
+// -Z canto de detrás. Se reordenan para que portada, contraportada y lomo vayan seguidos (una sola imagen, la textura
+// conjunta) y los tres cantos detrás: así cada libro son 2 pasadas a la tarjeta gráfica en vez de 6
 const FACE_ORDER = [0, 1, 4, 2, 3, 5]
 const INDICES_PER_FACE = 6 // Dos triángulos por cara
+const VERTICES_PER_FACE = 4
+const [COVER_FACE, BACK_FACE, SPINE_FACE] = [0, 1, 4]
 
-function bookGeometry(width: number, height: number, depth: number) {
+// Textura conjunta de cada libro: lomo a la izquierda y, a su derecha, portada encima de la contraportada. Con un margen
+// relleno con el borde de cada imagen, para que de lejos (texturas reducidas) no se mezclen los colores de al lado
+const ATLAS_PADDING = 4
+type AtlasImage = HTMLImageElement | HTMLCanvasElement
+interface Rect {
+  x: number
+  y: number
+  w: number
+  h: number
+}
+interface BookAtlas {
+  canvas: HTMLCanvasElement
+  cover: Rect
+  back: Rect
+  spine: Rect
+}
+
+function bookAtlas(cover: AtlasImage, back: AtlasImage, spine: AtlasImage): BookAtlas {
+  const gap = 2 * ATLAS_PADDING
+  const rects = {
+    spine: { x: 0, y: 0, w: spine.width, h: spine.height },
+    cover: { x: spine.width + gap, y: 0, w: cover.width, h: cover.height },
+    back: { x: spine.width + gap, y: cover.height + gap, w: back.width, h: back.height },
+  }
+  const canvas = document.createElement('canvas')
+  canvas.width = rects.cover.x + Math.max(cover.width, back.width)
+  canvas.height = Math.max(spine.height, rects.back.y + back.height)
+  const ctx = canvas.getContext('2d')
+  if (ctx) {
+    for (const [image, { x, y, w, h }] of [[spine, rects.spine], [cover, rects.cover], [back, rects.back]] as const) {
+      // Primero estirada un poco (el margen) y encima en su sitio exacto
+      ctx.drawImage(image, x - ATLAS_PADDING, y - ATLAS_PADDING, w + gap, h + gap)
+      ctx.drawImage(image, x, y, w, h)
+    }
+  }
+  return { canvas, ...rects }
+}
+
+function bookGeometry(width: number, height: number, depth: number, atlas: BookAtlas) {
   const geometry = new BoxGeometry(width, height, depth)
+  // Cada cara de la textura conjunta lee su rectángulo (la imagen se sube con flipY: v = 1 es la fila de arriba)
+  const uv = geometry.attributes.uv
+  const { width: W, height: H } = atlas.canvas
+  for (const [face, rect] of [[COVER_FACE, atlas.cover], [BACK_FACE, atlas.back], [SPINE_FACE, atlas.spine]] as const) {
+    for (let i = face * VERTICES_PER_FACE; i < (face + 1) * VERTICES_PER_FACE; i++) {
+      uv.setXY(i, (rect.x + uv.getX(i) * rect.w) / W, 1 - (rect.y + (1 - uv.getY(i)) * rect.h) / H)
+    }
+  }
   // BoxGeometry siempre tiene índice. slice() da una copia del mismo tipo (Uint16Array…) que se rellena reordenada
   const source = geometry.index!.array
   const reordered = source.slice()
   FACE_ORDER.forEach((face, i) => reordered.set(source.subarray(face * INDICES_PER_FACE, (face + 1) * INDICES_PER_FACE), i * INDICES_PER_FACE))
   geometry.setIndex(new BufferAttribute(reordered, 1))
   geometry.clearGroups()
-  geometry.addGroup(0, INDICES_PER_FACE, 0) // Portada
-  geometry.addGroup(INDICES_PER_FACE, INDICES_PER_FACE, 1) // Contraportada
-  geometry.addGroup(2 * INDICES_PER_FACE, INDICES_PER_FACE, 2) // Lomo
-  geometry.addGroup(3 * INDICES_PER_FACE, 3 * INDICES_PER_FACE, 3) // Los tres cantos
+  geometry.addGroup(0, 3 * INDICES_PER_FACE, 0) // Portada, contraportada y lomo
+  geometry.addGroup(3 * INDICES_PER_FACE, 3 * INDICES_PER_FACE, 1) // Los tres cantos
   return geometry
 }
 
@@ -103,26 +150,36 @@ function Book({ position, rotationY = 0, width, height, depth, onSelect, onGrab,
   // Generación procedimental en Canvas 2D de la contraportada (con sinopsis y código de barras)
   const backTexture = useMemo(() => generateBackCoverTexture(styledBook), [styledBook])
 
-  // Caja con los cantos agrupados y sus 4 materiales (el de los cantos es compartido y no se libera)
-  const geometry = useMemo(() => bookGeometry(width, height, depth), [width, height, depth])
-  const materials = useMemo(
-    () => [
-      new MeshStandardMaterial({ map: coverTexture }),
-      new MeshStandardMaterial({ map: backTexture }),
-      new MeshStandardMaterial({ map: spineTexture }),
-      getPagesMaterial(),
-    ],
-    [coverTexture, backTexture, spineTexture]
-  )
-  useEffect(() => () => geometry.dispose(), [geometry])
-  useEffect(() => () => materials.slice(0, 3).forEach((material) => material.dispose()), [materials])
-  // Brillo de libro seleccionado en sus materiales propios (el de los cantos es compartido y no se toca)
+  // Portada, contraportada y lomo en una sola textura (el lomo y la contraportada solo se dibujan en lienzos: no se
+  // suben a la gráfica por separado)
+  const gl = useThree((state) => state.gl)
+  const atlas = useMemo(() => {
+    const cover = coverTexture.image as AtlasImage
+    // Sin lienzo (navegador sin 2D) se usa la portada en su lugar: el libro se ve, aunque sin lomo pintado
+    return bookAtlas(cover, (backTexture?.image as AtlasImage | undefined) ?? cover, (spineTexture?.image as AtlasImage | undefined) ?? cover)
+  }, [coverTexture, backTexture, spineTexture])
+  const atlasTexture = useMemo(() => {
+    const texture = new CanvasTexture(atlas.canvas)
+    texture.colorSpace = SRGBColorSpace
+    return texture
+  }, [atlas])
+  // Se sube a la gráfica ya, no la primera vez que se ve (evita tirones al girar la cámara)
   useEffect(() => {
-    materials.slice(0, 3).forEach((material) => {
-      material.emissive.set(located ? LOCATED_GLOW : selected ? SELECTED_GLOW : '#000000')
-      material.emissiveIntensity = located ? LOCATED_GLOW_INTENSITY : selected ? SELECTED_GLOW_INTENSITY : 1
-    })
-  }, [materials, selected, located])
+    gl.initTexture(atlasTexture)
+    return () => atlasTexture.dispose()
+  }, [gl, atlasTexture])
+
+  // Caja con las caras de la textura conjunta y los cantos agrupados (el material de los cantos es compartido y no se libera)
+  const geometry = useMemo(() => bookGeometry(width, height, depth, atlas), [width, height, depth, atlas])
+  const material = useMemo(() => new MeshStandardMaterial({ map: atlasTexture }), [atlasTexture])
+  const materials = useMemo(() => [material, getPagesMaterial()], [material])
+  useEffect(() => () => geometry.dispose(), [geometry])
+  useEffect(() => () => material.dispose(), [material])
+  // Brillo de libro seleccionado en su material propio (el de los cantos es compartido y no se toca)
+  useEffect(() => {
+    material.emissive.set(located ? LOCATED_GLOW : selected ? SELECTED_GLOW : '#000000')
+    material.setValues({ emissiveIntensity: located ? LOCATED_GLOW_INTENSITY : selected ? SELECTED_GLOW_INTENSITY : 1 })
+  }, [material, selected, located])
 
   // Cinta de marcapáginas: solo en libros empezados y sin acabar
   const ribbonLength = progress !== undefined && progress > 0 && progress < 1 ? height * (RIBBON_MIN_LENGTH + progress * (RIBBON_MAX_LENGTH - RIBBON_MIN_LENGTH)) : 0
