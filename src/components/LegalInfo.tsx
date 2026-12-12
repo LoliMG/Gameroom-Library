@@ -42,7 +42,8 @@ function FeaturesTab() {
         <h3>Pasear por la sala</h3>
         <ul>
           <li>
-            <strong>Caminar:</strong> teclas W A S D o las flechas. <strong>Mirar:</strong> arrastra con el ratón, o pulsa C para fijar la
+            <strong>Caminar:</strong> teclas W A S D o las flechas, o con una sola mano: mantén pulsados a la vez los dos
+            botones del ratón y muévelo para girar. <strong>Mirar:</strong> arrastra con el ratón, o pulsa C para fijar la
             cámara al ratón (C o Esc para soltarla). <strong>Agacharte:</strong> mantén pulsada la Z.
           </li>
           <li>Tienes todos los controles en Ajustes (⚙), en la pantalla de la biblioteca.</li>

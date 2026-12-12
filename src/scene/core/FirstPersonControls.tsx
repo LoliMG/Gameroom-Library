@@ -25,6 +25,7 @@ const MAX_FRAME_DELTA = 0.1             // Tope del paso de tiempo para no atrav
 const DRAG_SENSITIVITY = 0.005          // Radianes por píxel al arrastrar
 const LOCKED_SENSITIVITY = 0.0025       // Radianes por píxel con el ratón capturado
 const MAX_PITCH = 1.35                  // Límite para mirar arriba/abajo (~77°)
+const BOTH_BUTTONS = 1 | 2              // PointerEvent.buttons: 1 = izquierdo, 2 = derecho
 
 // Sentarse (al leer) y levantarse: rapidez del paso de la cámara (mayor = más rápida) y distancia a la que se da por llegada
 const SEAT_DAMPING = 3
@@ -59,8 +60,8 @@ function isBlocked(x: number, z: number, colliders: Box3[]) {
 }
 
 /**
- * Cámara en primera persona: WASD/flechas para caminar, arrastrar el ratón para mirar
- * o, con el ratón capturado (pointer lock), mover el ratón sin pulsar.
+ * Cámara en primera persona: WASD/flechas (o los dos botones del ratón a la vez) para caminar, arrastrar el ratón para
+ * mirar o, con el ratón capturado (pointer lock), mover el ratón sin pulsar.
  * La cámara no sale de la habitación y choca con los objetos marcados con userData.collider.
  */
 /** Dónde se sienta la cámara: ojos y hacia dónde mira (giro horizontal e inclinación, en radianes) */
@@ -82,6 +83,8 @@ function FirstPersonControls({ heldBookRef, seat }: { heldBookRef: RefObject<unk
   // Orientación actual y teclas pulsadas
   const look = useRef({ yaw: START_YAW, pitch: START_PITCH })
   const pressedKeys = useRef(new Set<string>())
+  // ¿Los dos botones del ratón pulsados? (modo de una mano: caminar hacia delante)
+  const mouseWalkRef = useRef(false)
   // Cajas de colisión de los muebles (se calculan cuando terminan de cargar los modelos)
   const colliders = useRef<Box3[] | null>(null)
   // Sentada (o yendo a sentarse), pose a la que se va y pose de antes de sentarse
@@ -125,32 +128,65 @@ function FirstPersonControls({ heldBookRef, seat }: { heldBookRef: RefObject<unk
     }
   }, [])
 
-  // Ratón: arrastrar para mirar, o mover sin pulsar si el ratón está capturado
+  // Ratón: arrastrar para mirar, o mover sin pulsar si el ratón está capturado. Con los dos botones a la vez (modo de una
+  // mano) se camina hacia delante y el ratón gira la vista
   useEffect(() => {
     let dragging = false
+    // Tras caminar con los dos botones, el clic que lanza el navegador al soltar no debe pulsar nada de la sala
+    let swallowClick = false
+    // El navegador no avisa con pointerdown del segundo botón (solo con pointermove): se mira qué botones hay pulsados
+    const updateMouseWalk = (event: PointerEvent) => {
+      // Con Ctrl, arrastrar dibuja el recuadro de selección de libros (SelectionBox): no se camina
+      mouseWalkRef.current = (event.buttons & BOTH_BUTTONS) === BOTH_BUTTONS && !event.ctrlKey
+      if (mouseWalkRef.current) swallowClick = true
+    }
     const onPointerDown = (event: PointerEvent) => {
-      // Con Ctrl, arrastrar dibuja el recuadro de selección de libros (SelectionBox): la vista no gira
+      // pointerdown solo llega con el primer botón: es una pulsación nueva (en la sala o en un panel), sin clic que tragar
+      swallowClick = false
+      if (event.target !== canvas) return
       if (event.button === 0 && !event.ctrlKey) dragging = true
+      updateMouseWalk(event)
     }
-    const onPointerUp = () => {
+    const onPointerUp = (event: PointerEvent) => {
       dragging = false
+      updateMouseWalk(event)
     }
+    const onClick = (event: MouseEvent) => {
+      if (!swallowClick) return
+      swallowClick = false
+      event.stopPropagation()
+    }
+    // El menú del botón derecho no sirve de nada en la sala y saldría al soltar los dos botones
+    const onContextMenu = (event: MouseEvent) => event.preventDefault()
     const onPointerMove = (event: PointerEvent) => {
+      if (!(event.buttons & 1)) dragging = false
+      updateMouseWalk(event)
       const locked = document.pointerLockElement === canvas
       // Arrastrando un libro la vista no gira (con el ratón capturado sí: así se apunta al hueco de destino); sentada tampoco
-      if (seatedRef.current || (!locked && (!dragging || heldBookRef.current !== null))) return
+      if (seatedRef.current || (!locked && ((!dragging && !mouseWalkRef.current) || heldBookRef.current !== null))) return
       const sensitivity = locked ? LOCKED_SENSITIVITY : DRAG_SENSITIVITY
       look.current.yaw -= event.movementX * sensitivity
       look.current.pitch = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, look.current.pitch - event.movementY * sensitivity))
       camera.rotation.set(look.current.pitch, look.current.yaw, 0, 'YXZ')
     }
-    canvas.addEventListener('pointerdown', onPointerDown)
+    // Si la ventana pierde el foco con los botones pulsados, no seguir caminando solo
+    const onBlur = () => {
+      mouseWalkRef.current = false
+    }
+    window.addEventListener('pointerdown', onPointerDown, true)
+    canvas.addEventListener('contextmenu', onContextMenu)
     window.addEventListener('pointerup', onPointerUp)
     window.addEventListener('pointermove', onPointerMove)
+    // En captura: llega antes que el clic de React Three Fiber y lo para
+    window.addEventListener('click', onClick, true)
+    window.addEventListener('blur', onBlur)
     return () => {
-      canvas.removeEventListener('pointerdown', onPointerDown)
+      window.removeEventListener('pointerdown', onPointerDown, true)
+      canvas.removeEventListener('contextmenu', onContextMenu)
       window.removeEventListener('pointerup', onPointerUp)
       window.removeEventListener('pointermove', onPointerMove)
+      window.removeEventListener('click', onClick, true)
+      window.removeEventListener('blur', onBlur)
     }
   }, [camera, canvas, heldBookRef])
 
@@ -204,6 +240,8 @@ function FirstPersonControls({ heldBookRef, seat }: { heldBookRef: RefObject<unk
       inputX += direction[0]
       inputZ += direction[1]
     })
+    // Los dos botones del ratón cuentan como "adelante" (no mientras se tiene un libro pulsado)
+    if (mouseWalkRef.current && heldBookRef.current === null) inputZ -= 1
     const length = Math.hypot(inputX, inputZ)
     if (length === 0) return
 

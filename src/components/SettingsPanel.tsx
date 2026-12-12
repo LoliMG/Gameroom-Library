@@ -13,6 +13,7 @@ import { GRAPHICS_SETTINGS, setGraphicsSetting, useGraphicsSetting } from '@/uti
 // Controles de la sala (antes, la ayuda del botón "?")
 const CONTROLS: [string, string][] = [
   ['WASD', 'moverte'],
+  ['Los dos botones del ratón', 'caminar hacia delante mientras miras con el ratón (con una sola mano)'],
   ['Z', 'agacharte'],
   ['Arrastrar', 'mirar alrededor'],
   ['Clic en un libro', 'ver sus datos'],

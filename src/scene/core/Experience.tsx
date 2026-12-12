@@ -468,6 +468,11 @@ function Experience({ onSelectBook, flippedIsbns, readingStatus, onSetStatus, sa
     const onPointerMove = (event: PointerEvent) => {
       const press = pressRef.current
       if (!press || draggedRef.current !== null) return
+      // Con el derecho también pulsado se camina (modo de una mano, FirstPersonControls): el libro no se agarra
+      if (event.buttons & 2) {
+        pressRef.current = null
+        return
+      }
       press.moved += Math.abs(event.movementX) + Math.abs(event.movementY)
       if (press.moved < DRAG_START_DISTANCE) return
       draggedRef.current = press.book.id

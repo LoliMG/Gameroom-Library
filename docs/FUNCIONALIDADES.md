@@ -18,6 +18,7 @@ El Rincón de Lectura es una sala de lectura inmersiva en 3D donde vive tu bibli
 | Para… | Haz esto |
 |---|---|
 | Caminar | Teclas `W` `A` `S` `D` o las flechas de dirección |
+| Caminar con una sola mano | Mantén pulsados a la vez los dos botones del ratón: avanzas hacia donde miras, y moviendo el ratón giras. Suelta cualquiera de los dos para pararte |
 | Mirar alrededor | Arrastra con el ratón |
 | Mirar sin arrastrar | Pulsa `C` para fijar la cámara al ratón (aparece una mirilla en el centro). Vuelve a pulsar `C` o `Esc` para soltarla |
 | Agacharte | Mantén pulsada la `Z` (ideal para examinar las baldas inferiores) |
