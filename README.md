@@ -11,12 +11,12 @@
 
 <br/><br/>
 
-<a href="https://gameroom-library.vercel.app"><img src="https://loli-mariscal.vercel.app/assets/GameroomLibrary/room-1.webp" width="100%" alt="The reading room by the fireplace" /></a>
+<a href="https://gameroom-library.vercel.app"><img src="https://www.loli-mariscal.com/assets/GameroomLibrary/room-1.webp" width="100%" alt="The reading room by the fireplace" /></a>
 
 <table>
 <tr>
-<td width="50%"><img src="https://loli-mariscal.vercel.app/assets/GameroomLibrary/room-2.webp" alt="Fireplace, sofa and wall screen" /></td>
-<td width="50%"><img src="https://loli-mariscal.vercel.app/assets/GameroomLibrary/room-3.webp" alt="Bookshelves and the garden window" /></td>
+<td width="50%"><img src="https://www.loli-mariscal.com/assets/GameroomLibrary/room-2.webp" alt="Fireplace, sofa and wall screen" /></td>
+<td width="50%"><img src="https://www.loli-mariscal.com/assets/GameroomLibrary/room-3.webp" alt="Bookshelves and the garden window" /></td>
 </tr>
 </table>
 
@@ -144,7 +144,7 @@ The code in this repository is shown for portfolio purposes only. It may not be 
 
 Made with ☕ and 📚 by **Loli Mariscal**
 <br/>
-[Portfolio](https://loli-mariscal.vercel.app/) · [LinkedIn](https://www.linkedin.com/in/loli-mariscal-gonzalez-466416330) · [GitHub](https://github.com/LoliMG)
+[Portfolio](https://www.loli-mariscal.com/) · [LinkedIn](https://www.linkedin.com/in/loli-mariscal-gonzalez-466416330) · [GitHub](https://github.com/LoliMG)
 
 <img src="https://capsule-render.vercel.app/api?type=waving&color=0:c0853a,50:4a2a12,100:120a05&height=100&section=footer" width="100%" alt="" />
 
