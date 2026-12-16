@@ -144,7 +144,7 @@ The code in this repository is shown for portfolio purposes only. It may not be 
 
 Made with ☕ and 📚 by **Loli Mariscal**
 <br/>
-[Portfolio](https://www.loli-mariscal.com/) · [LinkedIn](https://www.linkedin.com/in/loli-mariscal-gonzalez-466416330) · [GitHub](https://github.com/LoliMG)
+[Portfolio](https://www.loli-mariscal.com/) · [LinkedIn](https://www.linkedin.com/in/loli-mariscal-gonzalez/) · [GitHub](https://github.com/LoliMG)
 
 <img src="https://capsule-render.vercel.app/api?type=waving&color=0:c0853a,50:4a2a12,100:120a05&height=100&section=footer" width="100%" alt="" />
 
